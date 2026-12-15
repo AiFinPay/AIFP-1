@@ -21,7 +21,7 @@ Welcome to the AiFinPay AIFP-1 documentation portal. This is the public entry po
 |---|---|
 | [Architecture](architecture.md) | System model, trust boundaries, data plane, control plane |
 | [Core Concepts](core-concepts/index.md) | HTTP 402 flow, pricing, security, and conformance |
-| [Protocol Economics](economics.md) | Gross AIFP-1 pricing, commercial 1–5% range and existing 99/1/0 reference split, and AIFP-2 `0/0` separation |
+| [Protocol Economics](economics.md) | Gross AIFP-1 pricing, commercial 1–5% range and gross-inclusive settlement, and AIFP-2 `0/0` separation |
 | [Security Model](security-model.md) | Receipt signing, replay prevention, wallet policy, key rotation |
 | [Conformance](conformance.md) | Compatibility matrix and future certification plan |
 | [Developer Experience](developer-experience.md) | SDKs, examples, sandbox, OpenAPI, Postman, schemas |
@@ -41,33 +41,31 @@ flowchart LR
     A["Agent requests resource"] --> B["Merchant returns AIFP-1 402 challenge"]
     B --> C["Agent requests gross-inclusive binding quote"]
     C --> D["Agent settles gross amount from its wallet"]
-    D --> E["AiFinPay verifies settlement + 99/1/0 split"]
+    D --> E["AiFinPay verifies settlement and quoted split"]
     E --> F["AiFinPay signs receipt"]
     F --> G["Agent retries request"]
     G --> H["Merchant verifies receipt locally"]
     H --> I["Access granted"]
 ```
 
-## Current Commercial Economics
+## Current Economics
 
-**Commercial pricing (15 December 2026):** AiFinPay charges 1–5% (100–500 basis points) of successfully paid AIFP-1 merchant-monetization volume, with 5% as the standard commercial rate and lower rates agreed individually. The fee is deducted once from the gross quoted amount; the merchant receives 95–99% before external network, FX, processor or payout costs. Creator/referral remains 0%; the separate AIFP-2/x402 payment route remains `0/0`.
+**Commercial tariff:** AiFinPay charges 1–5% of successfully paid AIFP-1 merchant-monetization volume (100–500 bps). The standard commercial rate is 5%; lower rates are agreed individually. The fee is deducted from gross once, and the merchant receives 95–99% before external provider, network, FX or settlement costs.
 
-**Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
+The fixed 100 bps technical reference examples below are retained for compatibility; this commercial tariff update does not change deployed settlement behavior.
 
-### Existing 100 bps Technical Reference
-
-| Item | Existing technical reference value |
+| Item | Current AIFP-1 value |
 |---|---:|
 | Standard gross action | `$0.0005` |
 | Complex gross action | `$0.002` |
 | Premium gross action | `$0.005` |
 | Payer settlement | `100%` of gross quoted amount |
-| AiFinPay protocol fee | `1%` of gross (`100` bps) |
+| AiFinPay protocol fee | `1–5%` of gross (`100–500` bps; standard `5%`) |
 | Creator/referral fee | `0%` (`0` bps) |
-| Merchant amount | `99%` of gross before external network/settlement costs |
+| Merchant amount | `95–99%` of gross before external network/settlement costs |
 | Fee-on-top | Not permitted for current AIFP-1 |
 
-The AIFP-1 action price is the gross amount paid by the agent. The 1% AiFinPay fee is deducted from gross, not added on top. AIFP-2/x402 is a separate agent-payment route profile with `0/0` AiFinPay fees; do not apply AIFP-1's 1% merchant-monetization fee to AIFP-2.
+The AIFP-1 action price is the gross amount paid by the agent. The agreed AiFinPay fee is deducted from gross, not added on top. AIFP-2/x402 is a separate agent-payment route profile with `0/0` AiFinPay fees; do not apply AIFP-1's merchant-monetization fee to AIFP-2.
 
 ## Real-World Use Cases
 
