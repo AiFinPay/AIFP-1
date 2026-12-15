@@ -15,9 +15,7 @@ info:
 
     Current AIFP-1 economics:
       - settlement semantics: gross-inclusive / fee-from-gross
-      - commercial fee range: 100–500 bps (standard 500 bps)
-      - this existing wire profile remains fixed at treasury_bps: 100 (1%)
-      - the proposed AIP-32 profile is not activated by this API contract
+      - treasury_bps: 100 (1% AiFinPay protocol fee)
       - creator_bps: 0
       - merchant share: 99% of gross
       - payer settlement amount: exactly the quoted gross amount
