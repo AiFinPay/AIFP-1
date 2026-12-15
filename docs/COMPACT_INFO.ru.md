@@ -1,5 +1,7 @@
 # Архитектура протокола AIFP-1
 
+> Коммерческий тариф AIFP-1 — **1–5% (100–500 bps), стандартный 5%**. Примеры с 1% показывают нижнюю границу. Фактическая комиссия фиксируется в котировке.
+
 ## Общее устройство
 
 AIFP-1 — это протокол монетизации AI-трафика и платного доступа для AI-агентов, который использует HTTP `402 Payment Required` как сигнал необходимости оплаты.
@@ -19,7 +21,7 @@ AIFP-1 — это протокол монетизации AI-трафика и �
 └─────────────────────────────────────────────────────┘
 ```
 
-AIFP-1 и AIFP-2/x402 — разные экономические профили. **В AIFP-1 цена, которую видит и оплачивает агент, является gross-суммой. Из неё мерчант получает 99%, AiFinPay — 1%, creator/referral — 0%. Комиссия 1% не добавляется сверху.** AIFP-2/x402 — отдельный маршрут агентских платежей с профилем `0/0`.
+AIFP-1 и AIFP-2/x402 — разные экономические профили. **В AIFP-1 цена, которую видит и оплачивает агент, является gross-суммой. Из неё мерчант получает 95–99% до внешних расходов, AiFinPay — 1–5% (стандартно 5%), creator/referral — 0%. Комиссия не добавляется сверху.** AIFP-2/x402 — отдельный маршрут агентских платежей с профилем `0/0`.
 
 ---
 
@@ -43,7 +45,7 @@ AIFP-1 и AIFP-2/x402 — разные экономические профили
   |-- проверяет budget по gross                              |
   |-- подписывает/отправляет ровно gross своей wallet        |
   |-- POST /v1/pay {tx_ref, Idempotency-Key} ------>|        |
-  |                               |                          |-- verify settlement + 99/1/0
+  |                               |                          |-- verify settlement + quoted split
   |<-- Receipt Token (JWT) --------------------------|       |
   |                               |                          |
   |-- GET /api/data ------------->|                          |
@@ -60,7 +62,7 @@ AIFP-1 и AIFP-2/x402 — разные экономические профили
 ```text
 gross_amount = полная коммерческая сумма, которую платит агент
 payer_total_amount = gross_amount
-protocol_fee_amount = 1% от gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) в базовых единицах
 creator_amount = 0
 merchant_amount = gross_amount - protocol_fee_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
@@ -88,7 +90,7 @@ merchant_amount + protocol_fee_amount + creator_amount = gross_amount
 |---|---|
 | **402 Payment Required** | HTTP-статус, который говорит «нужна оплата» |
 | **Payment Challenge** | Машиночитаемый AIFP-1 challenge: мерчант, ресурс, pricing tier, quote endpoint и срок |
-| **Quote** | Binding gross-цена и точный `99/1/0` split для конкретного ресурса/маршрута |
+| **Quote** | Binding gross-цена и точное распределение по котировке для конкретного ресурса/маршрута |
 | **Receipt Token** | JWT, подписанный Ed25519 и выданный только после проверки settlement |
 | **Stateless Verification** | Мерчант проверяет подпись receipt локально; replay/quota при необходимости остаются stateful |
 | **Idempotency-Key** | Ключ для предотвращения повторной обработки одного settlement submission |
@@ -134,7 +136,7 @@ merchant_amount + protocol_fee_amount + creator_amount = gross_amount
 }
 ```
 
-`max_price_usd` для AIFP-1 сравнивается с **gross payer amount**, а не с 99% merchant amount.
+`max_price_usd` для AIFP-1 сравнивается с **gross payer amount**, а не с merchant amount.
 
 ### Типы сообщений
 
@@ -243,7 +245,7 @@ QuoteRequested → QuoteIssued → PaymentObserved → PaymentVerified → Recei
 | **Complex** | `$0.002` | `$0.00198` | `$0.00002` | Поиск, агрегация |
 | **Premium** | `$0.005` | `$0.00495` | `$0.00005` | AI inference, GPU |
 
-**Экономический профиль AIFP-1:** `treasuryBps = 100`, `creator/referralBps = 0`, settlement semantics = **gross-inclusive**. AiFinPay получает ровно 1% из gross успешной монетизированной транзакции, мерчант получает 99% до внешних network/settlement costs. **1% не добавляется сверху. AIFP-2/x402 — отдельный профиль `0/0` с 0% комиссии AiFinPay.**
+**Экономический профиль AIFP-1:** `treasuryBps = 100–500` (стандарт 500), `creator/referralBps = 0`, settlement semantics = **gross-inclusive**. AiFinPay получает согласованные 1–5% (стандарт 5%) из gross успешной монетизированной транзакции, мерчант получает 95–99% до внешних network/settlement costs. **Комиссия не добавляется сверху. AIFP-2/x402 — отдельный профиль `0/0` с 0% комиссии AiFinPay.**
 
 ---
 
