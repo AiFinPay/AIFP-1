@@ -215,7 +215,7 @@ Any language implementation claiming AIFP-1 conformance should preserve the same
 
 1. AIFP-1 route identification.
 2. Current reference prices `$0.0005 / $0.002 / $0.005` as gross payer prices.
-3. Exact gross-inclusive 100–500 bps with zero creator fee economics: 99% merchant / 1% AiFinPay / 0% creator.
+3. Exact gross-inclusive 100–500 bps with zero creator fee economics: merchant gross minus quoted fee / 1–5% AiFinPay / 0% creator.
 4. Payer settlement amount equals gross amount; protocol fee is not added on top.
 5. Local payer signing/non-custodial settlement behavior where the selected rail supports it.
 6. Settlement verification before receipt issuance.
