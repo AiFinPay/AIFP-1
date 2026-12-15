@@ -43,6 +43,14 @@ payer_settlement_amount = gross_amount
 
 In token base units, the calculation MUST use exact integer arithmetic and the actual token decimals. If the configured amount is too small for the quoted fee to produce a non-zero base-unit result, the route must fail closed or aggregate actions into a larger batch; it must not silently switch to fee-on-top semantics.
 
+Standard commercial tariff (5%, before external costs):
+
+| Tier | Agent gross payment | Merchant 95% | AiFinPay 5% |
+|---|---:|---:|---:|
+| Standard | `$0.0005` | `$0.000475` | `$0.000025` |
+| Complex | `$0.002` | `$0.0019` | `$0.0001` |
+| Premium | `$0.005` | `$0.00475` | `$0.00025` |
+
 ### Reference examples at 1% (lower bound)
 
 | Tier | Gross paid by agent | Merchant 99% | AiFinPay 1% |
