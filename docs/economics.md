@@ -4,7 +4,7 @@ AiFinPay prices agent work as small, explicit, resource-scoped actions. The merc
 
 **Commercial tariff:** AiFinPay charges 1–5% of successfully paid AIFP-1 merchant-monetization volume (100–500 bps). The standard commercial rate is 5%; lower rates are agreed individually. The fee is deducted from gross once, and the merchant receives 95–99% before external provider, network, FX or settlement costs.
 
-The fixed 100 bps technical reference examples below are retained for compatibility; this commercial tariff update does not change deployed settlement behavior.
+The 100 bps examples below illustrate the lower bound. Actual settlement must match the bound quote and qualified route; this specification does not change deployed contracts.
 
 ## Action Pricing
 
@@ -31,19 +31,19 @@ Merchants may price actions above these starting tiers according to resource val
 | Failed payment | No successful transaction fee |
 | Receipt verification | Merchant verifies locally without a per-request control-plane call |
 
-Canonical relationship for the existing 100 bps technical reference:
+Canonical relationship:
 
 ```text
 gross_amount = amount paid by the agent for the AIFP-1 action
-protocol_fee_amount = gross_amount × 1%
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units
 creator_amount = 0
 merchant_amount = gross_amount - protocol_fee_amount
 payer_settlement_amount = gross_amount
 ```
 
-In token base units, the calculation MUST use exact integer arithmetic and the actual token decimals. If the configured amount is too small for the 1% fee to produce a non-zero base-unit result, the route must fail closed or aggregate actions into a larger batch; it must not silently switch to fee-on-top semantics.
+In token base units, the calculation MUST use exact integer arithmetic and the actual token decimals. If the configured amount is too small for the quoted fee to produce a non-zero base-unit result, the route must fail closed or aggregate actions into a larger batch; it must not silently switch to fee-on-top semantics.
 
-### Technical reference examples at 1%
+### Reference examples at 1% (lower bound)
 
 | Tier | Gross paid by agent | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
