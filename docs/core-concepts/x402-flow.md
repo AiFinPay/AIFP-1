@@ -1,7 +1,7 @@
 # AIFP-1 HTTP 402 Flow
 
 > Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
-
+>
 > The file name is retained for link compatibility. This page describes the **AIFP-1 HTTP `402` merchant-monetization flow**, not the separate AIFP-2/x402 route profile.
 
 AIFP-1 turns a protected HTTP request into a paid retry. It starts when a merchant returns `402 Payment Required`, continues through a binding quote and non-custodial settlement, and ends when the merchant verifies a receipt locally and serves the original resource.
