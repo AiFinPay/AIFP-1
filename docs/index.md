@@ -52,7 +52,7 @@ flowchart LR
 
 **Commercial tariff:** AiFinPay charges 1–5% of successfully paid AIFP-1 merchant-monetization volume (100–500 bps). The standard commercial rate is 5%; lower rates are agreed individually. The fee is deducted from gross once, and the merchant receives 95–99% before external provider, network, FX or settlement costs.
 
-The fixed 100 bps technical reference examples below are retained for compatibility; this commercial tariff update does not change deployed settlement behavior.
+The 100 bps examples illustrate the lower bound. The binding quote determines the actual rate; only qualified settlement routes may be used.
 
 | Item | Current AIFP-1 value |
 |---|---:|
