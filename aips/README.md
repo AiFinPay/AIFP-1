@@ -17,6 +17,7 @@ See [AIP-0001](aip-0001.md) and the [AIP Process](../docs/aifp/06-AIP-Improvemen
 | [19](aip-0019.md) | Budget-Exceeded Error | Standards Track | Interface | Final; budget rejection is pre-payment only and must not strand an already-valid settlement |
 | [23](aip-0023.md) | Streaming Payments via mSECCO Channels | Standards Track | Core | **Withdrawn** from current AIFP-1 scope |
 | [31](aip-0031.md) | Dynamic Pricing Reputation Discount Cap | Informational | N/A | **Superseded** current pricing guidance |
+| [32](aip-0032.md) | Versioned Merchant Monetization Fee Profiles | Standards Track | Economics | Draft; 100–500 bps commercial policy, new profile not activated |
 
 ## Current AIFP-1 Baseline
 
