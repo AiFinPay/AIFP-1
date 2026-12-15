@@ -1,8 +1,6 @@
 # AIFP-1 — Merchant AI-Traffic Monetization Protocol
 
-> **Commercial pricing (15 December 2026):** AiFinPay charges 1–5% (100–500 basis points) of successfully paid AIFP-1 merchant-monetization volume, with 5% as the standard commercial rate and lower rates agreed individually. The fee is deducted once from the gross quoted amount; the merchant receives 95–99% before external network, FX, processor or payout costs. Creator/referral remains 0%; the separate AIFP-2/x402 payment route remains `0/0`.
->
-> **Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
+> **Commercial tariff (15 December 2026):** AiFinPay charges 1–5% of successfully paid AIFP-1 volume (100–500 bps), standard 5%, lower rates individually agreed. The merchant receives 95–99% before external costs. Existing fixed 100 bps technical reference rules are unchanged by this commercial documentation update.
 
 
 **Document:** AIFP-1  
