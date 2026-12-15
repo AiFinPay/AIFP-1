@@ -7,7 +7,7 @@ Conformance defines what it means for an implementation to correctly support the
 | Implementer | Minimum requirements |
 |---|---|
 | Merchant | AIFP-1 `402` challenge, gross resource/pricing policy, local receipt validation, atomic replay/quota handling, fail-closed access |
-| Agent/client | Distinguish AIFP-1 from AIFP-2/x402, validate gross-inclusive `100/0` and 99/1/0 conservation, enforce budget against gross before signing, sign/broadcast locally, reconcile `tx_ref`, avoid duplicate spend |
+| Agent/client | Distinguish AIFP-1 from AIFP-2/x402, validate gross-inclusive 100–500 bps with zero creator fee and quoted conservation, enforce budget against gross before signing, sign/broadcast locally, reconcile `tx_ref`, avoid duplicate spend |
 | Wallet | Local key custody for the non-custodial flow, route/asset policy, exact gross amount construction, concurrency-safe budget behavior where promised |
 | Quote/verifier backend | Refuse unverifiable or fee-on-top routes before payment, bind gross/merchant/protocol-fee/creator amounts, verify actual settlement, issue receipt only after success, preserve idempotency |
 | SDK | Typed gross/split route objects, exact monetary handling, canonical deployment/route selection, route isolation, explicit unsupported/economics-mismatch errors |
@@ -22,9 +22,9 @@ standard gross = $0.0005/action
 complex gross  = $0.002/action
 premium gross  = $0.005/action
 payer_total_amount = gross_amount
-treasuryBps = 100
+treasuryBps = agreed integer rate in [100, 500]
 creatorBps  = 0
-protocol_fee_amount = 1% of gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units
 creator_amount = 0
 merchant_amount = gross_amount - protocol_fee_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
@@ -49,7 +49,7 @@ AIFP-2/x402 conformance is separate and must assert AiFinPay `0/0` rather than r
 - Gross payer amount and explicit merchant/protocol-fee/creator breakdown.
 - `payer_total_amount = gross_amount`.
 - `merchant + protocol fee + creator = gross` using exact decimal/base-unit arithmetic.
-- Standard/Complex/Premium exact 99/1/0 examples.
+- Standard/Complex/Premium 100 and 500 bps examples with zero creator fee.
 - Verifier-readiness gate before payment.
 - Fee-on-top route rejected before signing/payment.
 - Local payer signing and settlement reference submission.
@@ -71,11 +71,11 @@ A chain/asset route should only be called `payment-live` after evidence ties tog
 2. canonical contract/program/settlement target;
 3. supported asset and decimals;
 4. current AIFP-1 gross-inclusive economic profile;
-5. quote showing payer gross and 99/1/0 split;
+5. quote showing payer gross and quoted split;
 6. SDK transaction construction that settles exactly gross;
 7. settlement verifier that checks the actual split;
 8. CI/tests and appropriate independent review;
-9. end-to-end `402 → gross quote → gross settlement → 99/1 verification → receipt → access → replay rejection` evidence;
+9. end-to-end `402 → gross quote → gross settlement → quoted split verification → receipt → access → replay rejection` evidence;
 10. ledger/reconciliation evidence where financial state is maintained.
 
 A raw network deployment count is not a conformance result.
