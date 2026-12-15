@@ -23,7 +23,7 @@ This table uses the public registry codes currently documented in the repository
 | `AIFP-409` | Conflict | Receipt replay, duplicate settlement consumption, or idempotency conflict | Reconcile existing state; do not blindly send another payment |
 | `AIFP-410` | Quote no longer authorizes a new payment | Quote expired before the payer started/authorized settlement | Request a fresh quote before initiating a new settlement; do not use wall-clock expiry alone to reject an already-valid in-window settlement |
 | `AIFP-422-SIGNATURE` | Invalid receipt signature | Verification-key mismatch, stale key ID, or tampered receipt | Refresh trusted verification keys and verify again |
-| `AIFP-422-AMOUNT` | Settlement/amount mismatch | Gross payer amount or 99/1/0 split does not match the binding quote | Treat payment as mismatch and reconcile; do not issue receipt automatically |
+| `AIFP-422-AMOUNT` | Settlement/amount mismatch | Gross payer amount or quoted split does not match the binding quote | Treat payment as mismatch and reconcile; do not issue receipt automatically |
 | `AIFP-425` | Settlement pending | Settlement observed but required finality not reached | Honor retry guidance and reconcile the same settlement reference |
 | `AIFP-429` | Rate limited | Too many requests in a window | Back off and retry later |
 | `AIFP-5xx` | Server/route error | Merchant, verifier, or gateway failure | If payment may have been broadcast, reconcile before any new spend |
