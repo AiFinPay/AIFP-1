@@ -1,5 +1,7 @@
 # Schemas
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 Schemas define machine-readable validation for AIFP-1 protocol objects.
 
 ## Sources
@@ -25,12 +27,12 @@ For the current AIFP-1 merchant-monetization profile:
 ```text
 payer_total_amount = gross_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
-protocol_fee_amount = 1% of gross (treasury_bps = 100)
-merchant_amount = 99% of gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units
+merchant_amount = gross_amount - protocol_fee_amount
 creator_amount = 0 (creator_bps = 0)
 ```
 
-The 1% AiFinPay fee is deducted from gross and is **not added on top** of the displayed/quoted action price. AIFP-2/x402 is a separate `0/0` route profile.
+The agreed AiFinPay fee is deducted from gross and is **not added on top** of the displayed/quoted action price. AIFP-2/x402 is a separate `0/0` route profile.
 
 ## Validation Targets
 
