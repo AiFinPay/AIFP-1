@@ -1,5 +1,7 @@
 # AIFP-1 Ecosystem & Governance
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 **Document:** AIFP-DOC-14  
 **Status:** Draft ecosystem/governance guidance  
 **Companion to:** [AIP Process](./06-AIP-Improvement-Proposal-Process.md)
@@ -24,13 +26,13 @@ AiFinPay may operate commercial implementations and settlement services, but pro
 
 | Protocol | Scope | Current AiFinPay fee profile |
 |---|---|---:|
-| **AIFP-1** | Merchant AI-traffic/resource monetization | gross-inclusive `100/0` |
+| **AIFP-1** | Merchant AI-traffic/resource monetization | gross-inclusive 100–500 bps / zero creator |
 | **AIFP-2/x402** | Separate x402-style agent payment route | `0/0` |
 | **AIFP-3** | Agent Passport / identity | Separate identity surface |
 
 Using HTTP `402` does not automatically make an AIFP-1 flow x402.
 
-Current AIFP-1 reference action prices are gross payer prices `$0.0005 / $0.002 / $0.005`. The 1% AiFinPay fee is deducted from gross; it is not added on top. Merchant receives 99% of gross before external network/settlement costs.
+Current AIFP-1 reference action prices are gross payer prices `$0.0005 / $0.002 / $0.005`. The agreed AiFinPay fee is deducted from gross; it is not added on top. Merchant receives 95–99% of gross before external network/settlement costs.
 
 ## 3. Governance Mechanism
 
@@ -61,10 +63,10 @@ standard gross: $0.0005/action
 complex gross:  $0.002/action
 premium gross:  $0.005/action
 payer_total_amount = gross_amount
-treasuryBps: 100
+treasuryBps: 100–500 (standard 500)
 creatorBps:  0
-protocol_fee_amount = 1% of gross
-merchant_amount = 99% of gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in base units
+merchant_amount = gross_amount - protocol_fee_amount
 creator_amount = 0
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
 fee-on-top: not permitted
@@ -109,8 +111,8 @@ AIFP-1 conformance should test, at minimum:
 ### Agent/SDK role
 
 - detects AIFP-1 separately from AIFP-2/x402;
-- validates current gross-inclusive `100/0` quote economics;
-- checks `payer_total_amount = gross_amount` and exact 99/1/0 conservation;
+- validates current gross-inclusive 100–500 bps / zero creator quote economics;
+- checks `payer_total_amount = gross_amount` and exact quoted amount conservation;
 - rejects fee-on-top routes before signing;
 - enforces budget against gross before signing;
 - uses the canonical route;
@@ -121,7 +123,7 @@ AIFP-1 conformance should test, at minimum:
 
 - validates actual chain/rail evidence;
 - validates merchant/asset/gross amount/payment binding;
-- validates current 99/1/0 economic profile and conservation;
+- validates quoted economic profile and conservation;
 - does not issue receipt before successful verification;
 - refuses unsupported or fee-on-top routes before payment.
 
@@ -139,7 +141,7 @@ Until a formal public certification program exists, prefer evidence-based statem
 
 - "passes repository conformance tests for AIFP-1 gross quote/receipt flow";
 - "Polygon AIFP-1 route E2E verified at commit/deployment X";
-- "SDK supports gross-inclusive AIFP-1 `100/0` on the listed verified routes".
+- "SDK supports gross-inclusive AIFP-1 100–500 bps / zero creator on the listed verified routes".
 
 Avoid an official-looking "AIFP Certified" badge/registry unless a real certification process has been created and is operating.
 
