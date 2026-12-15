@@ -20,6 +20,10 @@ See [AIP-0001](aip-0001.md) and the [AIP Process](../docs/aifp/06-AIP-Improvemen
 
 ## Current AIFP-1 Baseline
 
+Commercial economics effective 2026-12-15: AIFP-1 fee 1–5% (100–500 bps), standard 5%, zero creator/referral fee; merchant receives 95–99% before rounding and external costs. The binding quote and qualified route determine the actual settlement.
+
+The examples below use the lower bound of 100 bps.
+
 ```text
 standard gross: $0.0005/action  → merchant $0.000495 + AiFinPay $0.000005
 complex gross:  $0.002/action   → merchant $0.00198  + AiFinPay $0.00002
