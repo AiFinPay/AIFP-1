@@ -63,11 +63,11 @@ AIFP-1 MUST NOT add the quoted protocol fee on top of the displayed/quoted actio
     },
     "protocolFeeRate": {
       "type": "string",
-      "pattern": "^0[.](?:0[1-4][0-9]{0,2}|05(?:0{0,2}))$"
+      "pattern": "^0[.](0[1-4][0-9]{0,2}|050{0,2})$"
     },
     "merchantSettlementRate": {
       "type": "string",
-      "pattern": "^0[.](?:9[5-8][0-9]{0,2}|99(?:0{0,2}))$"
+      "pattern": "^0[.](9[5-8][0-9]{0,2}|990{0,2})$"
     },
     "creatorFeeRate": {
       "type": "string",
