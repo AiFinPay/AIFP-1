@@ -1,5 +1,7 @@
 # AIFP-1 HTTP 402 Flow
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 > The file name is retained for link compatibility. This page describes the **AIFP-1 HTTP `402` merchant-monetization flow**, not the separate AIFP-2/x402 route profile.
 
 AIFP-1 turns a protected HTTP request into a paid retry. It starts when a merchant returns `402 Payment Required`, continues through a binding quote and non-custodial settlement, and ends when the merchant verifies a receipt locally and serves the original resource.
@@ -10,10 +12,10 @@ AIFP-1 turns a protected HTTP request into a paid retry. It starts when a mercha
 |---|---|
 | `402 Payment Required` | An HTTP status indicating that payment is required before the protected resource can be served |
 | AIFP-1 payment challenge | Machine-readable payload describing the merchant/resource, pricing information, quote path, and expiry/binding data |
-| Quote | A binding gross payer price, 99/1/0 split, and settlement profile for a specific merchant resource/scope |
+| Quote | A binding gross payer price, quoted split, and settlement profile for a specific merchant resource/scope |
 | Gross amount | Full AIFP-1 commercial amount settled by the payer, excluding external network/gas cost |
-| Merchant amount | 99% merchant share of gross under the current AIFP-1 profile |
-| Protocol fee amount | 1% AiFinPay share of gross under the current AIFP-1 profile |
+| Merchant amount | gross minus the quoted fee |
+| Protocol fee amount | quoted fee of 100–500 bps |
 | Settlement reference | On-chain or other supported proof/reference produced after the payer executes the quoted settlement |
 | Receipt token | Signed proof issued only after settlement verification succeeds |
 | Nonce / payment identifier | Uniqueness and replay-binding material |
@@ -32,7 +34,7 @@ sequenceDiagram
     Client->>Merchant: Request protected resource
     Merchant-->>Client: 402 Payment Required + AIFP-1 challenge
     Client->>AIFP: Request binding quote
-    AIFP-->>Client: Gross amount + 99/1/0 split + asset/route + scope + expiry
+    AIFP-->>Client: Gross amount + quoted split + asset/route + scope + expiry
     Client->>Chain: Sign + broadcast exactly gross amount from payer wallet
     Chain-->>Client: Settlement reference / tx hash
     Client->>AIFP: Submit quote + settlement reference
@@ -57,14 +59,14 @@ Canonical current relationship:
 
 ```text
 payer_total_amount = gross_amount
-protocol_fee_amount = 1% of gross (100 bps)
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in base units
 creator_amount = 0 (0 bps)
 merchant_amount = gross_amount - protocol_fee_amount
 ```
 
-The 1% AiFinPay fee is deducted from gross. It is **not added on top** of the advertised/quoted AIFP-1 action price.
+The agreed AiFinPay fee is deducted from gross. It is **not added on top** of the advertised/quoted AIFP-1 action price.
 
-**AIFP-2/x402 is separate and uses the `0/0` AiFinPay fee profile.** An implementation must not route an AIFP-2 payment through the AIFP-1 `100/0` profile or vice versa.
+**AIFP-2/x402 is separate and uses the `0/0` AiFinPay fee profile.** An implementation must not route an AIFP-2 payment through the AIFP-1 100–500 bps / zero creator profile or vice versa.
 
 ## What Happens Under The Hood
 
