@@ -7,10 +7,6 @@
 
 This document defines the current machine-readable object shapes required by the AIFP-1 merchant-monetization profile. It intentionally excludes AIFP-2/x402 and AIFP-3 Agent Passport objects; those are separate protocol surfaces.
 
-The commercial range is 100–500 bps (1–5%), standard 500 bps. The existing fixed 100 bps wire profile below remains unchanged. See draft [AIP-32](../../aips/aip-0032.md) for the proposed versioned profile; it is not activated or a production capability.
-
-The separate [draft fee breakdown schema](../../schemas/aifp1-fee-v2-draft.json) is for review only, not a replacement for the active quote/receipt schemas.
-
 ## Current Economics
 
 | Field | AIFP-1 value |
