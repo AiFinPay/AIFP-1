@@ -57,19 +57,8 @@
   },
   "notes": [
     "This manifest describes the AIFP-1 draft protocol and canonical discovery surfaces.",
-    "AIFP-1 reference prices are gross payer amounts; the existing fixed 100 bps reference profile is distinct from the 100–500 bps commercial policy. No fee is added on top.",
+    "AIFP-1 reference prices are gross payer amounts; the 1% AiFinPay fee is deducted from gross and is not added on top.",
     "It intentionally does not invent sandbox endpoints, package versions, certifications, or payment-live chain claims.",
     "Actual SDK/package versions and live deployment status must be verified from their implementation repositories, package registries, and route evidence."
-  ],
-  "commercial_fee_policy": {
-    "effective_date": "2026-12-15",
-    "route_class": "AIFP-1",
-    "min_treasury_bps": 100,
-    "max_treasury_bps": 500,
-    "standard_treasury_bps": 500,
-    "creator_bps": 0,
-    "fee_on_top": false,
-    "variable_rate_profile_status": "draft-not-activated",
-    "existing_reference_treasury_bps": 100
-  }
+  ]
 }
