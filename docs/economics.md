@@ -6,6 +6,8 @@ AiFinPay prices agent work as small, explicit, resource-scoped actions. The merc
 
 **Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
 
+See [draft AIP-32](../aips/aip-0032.md) for the proposed variable-rate profile.
+
 **Technical reference profile: 14 August 2026 (100 bps).**
 
 ## Action Pricing
