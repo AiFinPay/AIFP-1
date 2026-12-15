@@ -19,18 +19,22 @@
       "premium": "0.005"
     },
     "payer_share": "1.00",
-    "merchant_share": "0.99",
-    "protocol_fee_share": "0.01",
     "creator_share": "0",
-    "treasury_bps": 100,
     "creator_bps": 0,
     "fee_on_top": false,
     "invariants": [
       "payer_total_amount = gross_amount",
       "merchant_amount + protocol_fee_amount + creator_amount = gross_amount",
-      "protocol_fee_amount = 1% of gross under exact settlement base-unit arithmetic",
+      "protocol_fee_units = floor(gross_units * bound treasury_bps / 10000)",
       "creator_amount = 0"
-    ]
+    ],
+    "treasury_bps_min": 100,
+    "treasury_bps_max": 500,
+    "treasury_bps_standard": 500,
+    "merchant_share_min": "0.95",
+    "merchant_share_max": "0.99",
+    "protocol_fee_share_min": "0.01",
+    "protocol_fee_share_max": "0.05"
   },
   "related_protocols": {
     "AIFP-2/x402": {
@@ -57,8 +61,9 @@
   },
   "notes": [
     "This manifest describes the AIFP-1 draft protocol and canonical discovery surfaces.",
-    "AIFP-1 reference prices are gross payer amounts; the 1% AiFinPay fee is deducted from gross and is not added on top.",
+    "AIFP-1 reference prices are gross payer amounts; the agreed 1–5% AiFinPay fee (standard 5%) is deducted from gross and is not added on top.",
     "It intentionally does not invent sandbox endpoints, package versions, certifications, or payment-live chain claims.",
-    "Actual SDK/package versions and live deployment status must be verified from their implementation repositories, package registries, and route evidence."
+    "Actual SDK/package versions and live deployment status must be verified from their implementation repositories, package registries, and route evidence.",
+    "The negotiated rate is bound to each quote. Discovery is draft specification metadata, not a route capability or production activation."
   ]
 }

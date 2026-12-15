@@ -1,8 +1,10 @@
 ﻿# Raw AIFP-1 HTTP 402 Flow
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 This example shows the AIFP-1 merchant-monetization protocol without assuming a specific SDK.
 
-Current AIFP-1 economics are gross-inclusive `treasuryBps=100`, `creatorBps=0`. The Standard reference action price `$0.0005` is the **gross amount paid by the agent**: `$0.000495` goes to the merchant and `$0.000005` to AiFinPay. The 1% fee is not added on top. AIFP-2/x402 is a separate `0/0` route profile.
+Current AIFP-1 economics are gross-inclusive `treasuryBps` 100–500, `creatorBps=0`. The Standard reference action price `$0.0005` is the **gross amount paid by the agent**: `$0.000495` goes to the merchant and `$0.000005` to AiFinPay. The quoted fee is not added on top. AIFP-2/x402 is a separate `0/0` route profile.
 
 ## 1. Request Protected Resource
 
@@ -30,7 +32,7 @@ Content-Type: application/json
 }
 ```
 
-`reference_price_usd` is gross payer pricing, not the merchant's 99% net amount.
+`reference_price_usd` is gross payer pricing, not the merchant's net amount.
 
 ## 2. Create Binding Quote
 
@@ -67,7 +69,7 @@ merchant_amount + protocol_fee_amount + creator_amount = gross_amount
 creator_amount = 0
 ```
 
-and that the returned quote is AIFP-1, uses `treasury_bps=100`, `creator_bps=0`, and matches the expected merchant/resource/asset/chain.
+and that the returned quote is AIFP-1, uses integer `treasury_bps` in [100, 500] matching the quote, `creator_bps=0`, and matches the expected merchant/resource/asset/chain.
 
 If the service cannot verify the selected settlement route, or the route implements fee-on-top rather than this gross split, quote creation should fail before the payer is instructed to send funds.
 
@@ -93,7 +95,7 @@ curl https://api.aifinpay.io/v1/pay \
   -d '{"quote_id":"qt_...","asset":"USDC","chain":"polygon","tx_ref":"'"$TX_REF"'"}'
 ```
 
-A receipt should only be returned after the service verifies that the settlement matches the binding quote, including payer total = gross and the 99/1/0 split. `202` means settlement/finality is still pending; reconcile before attempting another payment.
+A receipt should only be returned after the service verifies that the settlement matches the binding quote, including payer total = gross and the quoted split. `202` means settlement/finality is still pending; reconcile before attempting another payment.
 
 ## 5. Retry With Receipt
 

@@ -15,9 +15,9 @@ info:
 
     Current AIFP-1 economics:
       - settlement semantics: gross-inclusive / fee-from-gross
-      - treasury_bps: 100 (1% AiFinPay protocol fee)
+      - treasury_bps: 100–500 (1–5% AiFinPay protocol fee; standard 500)
       - creator_bps: 0
-      - merchant share: 99% of gross
+      - merchant share: 95–99% of gross before rounding
       - payer settlement amount: exactly the quoted gross amount
       - fee-on-top: not permitted
 
@@ -42,10 +42,10 @@ info:
   x-status: draft
   x-economics:
     settlement_semantics: gross-inclusive
-    treasury_bps: 100
+    treasury_bps_min: 100
+    treasury_bps_max: 500
+    treasury_bps_standard: 500
     creator_bps: 0
-    merchant_share: "0.99"
-    protocol_fee_share: "0.01"
     standard_gross_usd: "0.0005"
     complex_gross_usd: "0.002"
     premium_gross_usd: "0.005"
@@ -85,7 +85,7 @@ paths:
         The quoted gross_amount is the full AIFP-1 commercial amount paid by
         the payer. The protocol fee is deducted from gross; it is not added on
         top. For current AIFP-1 economics, payer_total_amount equals gross_amount,
-        merchant_amount is 99% of gross, protocol_fee_amount is 1% of gross,
+        merchant_amount is gross minus the quoted fee, protocol_fee_amount is calculated from the bound treasury_bps,
         and creator_amount is zero.
 
         expires_at is the deadline after which the quote MUST NOT be used to
@@ -152,7 +152,7 @@ paths:
         The payer signs and broadcasts the settlement using its own wallet or
         another explicitly supported payer rail. This endpoint verifies the
         submitted settlement reference against the binding quote, including
-        the gross-inclusive 99/1 AIFP-1 split. A receipt MUST NOT be issued
+        the gross-inclusive quoted AIFP-1 split. A receipt MUST NOT be issued
         unless settlement verification succeeds.
 
         This is a post-payment verification endpoint. If the payer executed a
@@ -365,11 +365,11 @@ components:
         merchant_amount:
           allOf:
             - $ref: '#/components/schemas/DecimalString'
-          description: Merchant net share derived from gross; 99% under the current AIFP-1 profile.
+          description: Merchant net share derived from gross; 95–99% before rounding.
         protocol_fee_amount:
           allOf:
             - $ref: '#/components/schemas/DecimalString'
-          description: AiFinPay share derived from gross; 1% under the current AIFP-1 profile.
+          description: AiFinPay share derived from gross; 1–5% according to the binding quote.
         creator_amount:
           allOf:
             - $ref: '#/components/schemas/DecimalString'
@@ -379,7 +379,9 @@ components:
           default: USD
         treasury_bps:
           type: integer
-          const: 100
+          minimum: 100
+          maximum: 500
+          description: Agreed integer bps, bound to the quote. Standard commercial tariff 500; no implicit default at settlement.
         creator_bps:
           type: integer
           const: 0
@@ -457,7 +459,9 @@ components:
           $ref: '#/components/schemas/DecimalString'
         treasury_bps:
           type: integer
-          const: 100
+          minimum: 100
+          maximum: 500
+          description: Agreed integer bps, bound to the quote. Standard commercial tariff 500; no implicit default at settlement.
         creator_bps:
           type: integer
           const: 0

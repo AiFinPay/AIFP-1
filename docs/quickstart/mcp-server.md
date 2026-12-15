@@ -1,5 +1,7 @@
 # MCP + AIFP-1 Quick Start
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 AiFinPay's MCP tooling can expose payment operations to an AI-agent host. This page describes the AIFP-1 route semantics an MCP integration must preserve; verify the current published MCP package/version and exact tool names in the SDK repository/package registry.
 
 ## Current AIFP-1 Economics
@@ -10,7 +12,7 @@ AiFinPay's MCP tooling can expose payment operations to an AI-agent host. This p
 | `complex` | `$0.002` | `$0.00198` | `$0.00002` |
 | `premium` | `$0.005` | `$0.00495` | `$0.00005` |
 
-AIFP-1 uses gross-inclusive `treasuryBps=100`, `creatorBps=0`. The agent settles the gross quoted amount; the protocol fee is deducted from gross and is not added on top. AIFP-2/x402 is separate and uses `0/0`.
+AIFP-1 uses gross-inclusive `treasuryBps` 100–500, `creatorBps=0`. The agent settles the gross quoted amount; the protocol fee is deducted from gross and is not added on top. AIFP-2/x402 is separate and uses `0/0`.
 
 ## Required MCP Routing Behavior
 
@@ -45,7 +47,7 @@ An explicit/forced x402 facilitator selection means x402 intent and should bypas
 }
 ```
 
-`max_amount_usd` is compared to the gross commercial amount the payer will settle, not the 99% merchant share.
+`max_amount_usd` is compared to the gross commercial amount the payer will settle, not the merchant net share.
 
 The returned binding quote must be validated before any signing action:
 
@@ -64,7 +66,7 @@ The returned binding quote must be validated before any signing action:
 }
 ```
 
-The exact chain/asset above is illustrative. A tool should only offer a route that is current in the SDK/backend registry, independently verifiable, and able to prove the gross-inclusive 99/1/0 split.
+The exact chain/asset above is illustrative. A tool should only offer a route that is current in the SDK/backend registry, independently verifiable, and able to prove the gross-inclusive quoted split.
 
 ## Non-Custodial Settlement
 
@@ -73,7 +75,7 @@ MCP tooling may orchestrate transaction construction but must not require the us
 Expected flow:
 
 1. obtain verifier-ready AIFP-1 quote;
-2. validate `payer_total_amount = gross_amount` and the 99/1/0 amount conservation rule;
+2. validate `payer_total_amount = gross_amount` and the quoted amount conservation rule;
 3. enforce MCP/agent budget policy against the gross payer amount;
 4. construct transaction for the canonical route;
 5. sign locally in the agent wallet;
@@ -96,7 +98,7 @@ MCP tools must treat budget limits as hard policy.
 
 ### AIFP-1
 
-Recognize explicit AIFP-1 protocol/challenge structure and apply the gross-inclusive `100/0` merchant-monetization route: payer gross = merchant 99% + AiFinPay 1%, creator 0%.
+Recognize explicit AIFP-1 protocol/challenge structure and apply the gross-inclusive 100–500 bps / zero creator merchant-monetization route: payer gross = merchant net + quoted AiFinPay fee, creator 0%.
 
 ### AIFP-2/x402
 
@@ -107,8 +109,8 @@ Recognize the actual supported x402 wire version/scheme. Unsupported x402 versio
 Before an MCP integration enables real spend on an AIFP-1 route, confirm:
 
 - canonical deployment target;
-- current gross-inclusive `100/0` economics;
-- payer total equals gross and no 1% fee is added on top;
+- current gross-inclusive 100–500 bps / zero creator economics;
+- payer total equals gross and no extra fee is added on top;
 - correct token decimals;
 - SDK transaction construction;
 - backend settlement verifier;

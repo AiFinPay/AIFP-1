@@ -1,5 +1,7 @@
 # Node / TypeScript AIFP-1 Quick Start
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 This page shows the AIFP-1 protocol flow in TypeScript-style pseudocode. Verify the actual published SDK package/version and its current API in the SDK repository/package registry before copying package-specific code into production.
 
 ## Current AIFP-1 Economics
@@ -11,7 +13,9 @@ const AIFP1 = {
     complex: "0.002",
     premium: "0.005"
   },
-  treasuryBps: 100,
+  treasuryBpsMin: 100,
+  treasuryBpsMax: 500,
+  treasuryBpsStandard: 500,
   creatorBps: 0
 } as const;
 ```
@@ -45,7 +49,7 @@ async function payAifp1Resource(url: string) {
   const quote = await quoteRes.json();
 
   if (quote.route_class !== "AIFP-1") throw new Error("route mismatch");
-  if (Number(quote.treasury_bps) !== 100 || Number(quote.creator_bps) !== 0) {
+  if (!Number.isInteger(quote.treasury_bps) || quote.treasury_bps < 100 || quote.treasury_bps > 500 || Number(quote.creator_bps) !== 0) {
     throw new Error("AIFP-1 economics mismatch");
   }
 
@@ -88,7 +92,7 @@ async function payAifp1Resource(url: string) {
 ## Required Safety Properties
 
 - classify AIFP-1 separately from x402;
-- validate quote economics `100/0` before signing;
+- validate quoted 100–500 bps economics before signing;
 - enforce budget before signing/broadcasting;
 - use exact decimal/integer money arithmetic;
 - use the canonical deployment/ABI/IDL for the selected route;
@@ -102,7 +106,7 @@ async function payAifp1Resource(url: string) {
 Do not switch a route to live spend merely by changing a base URL. Confirm that the selected chain/asset has:
 
 1. canonical current settlement target;
-2. current AIFP-1 `100/0` economics;
+2. current AIFP-1 100–500 bps / zero creator economics;
 3. correct token decimals;
 4. SDK transaction builder support;
 5. settlement verifier support;

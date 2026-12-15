@@ -1,5 +1,7 @@
 ﻿# Examples
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 Examples show the canonical AIFP flow from multiple perspectives. They are written as copyable implementation recipes and must remain aligned with OpenAPI, JSON Schemas, and AIFP-1.
 
 ## Example Catalog
@@ -30,7 +32,7 @@ sequenceDiagram
     Wallet->>Rail: Sign + broadcast exactly gross amount
     Rail-->>Agent: tx_ref
     Agent->>AiFinPay: quote_id + tx_ref
-    AiFinPay->>Rail: Verify settlement and 99/1/0 split
+    AiFinPay->>Rail: Verify settlement and quoted split
     AiFinPay-->>Agent: Receipt token after verification
     Agent->>Merchant: Retry with receipt
     Merchant-->>Agent: Protected data
@@ -46,4 +48,4 @@ All current AIFP-1 examples use gross payer prices:
 | `complex` | `$0.002` | `$0.00198` | `$0.00002` |
 | `premium` | `$0.005` | `$0.00495` | `$0.00005` |
 
-The AIFP-1 merchant-monetization profile is gross-inclusive: `payer_total_amount = gross_amount`, AiFinPay receives exactly 1% (`100` bps) from gross, creator/referral fee is 0 bps, and merchant settlement is 99% before external network or settlement costs. The 1% fee is not added on top. AIFP-2/x402 uses a separate `0/0` profile.
+The AIFP-1 merchant-monetization profile is gross-inclusive: `payer_total_amount = gross_amount`, AiFinPay receives the agreed 1–5% (100–500 bps; standard 5%) from gross, creator/referral fee is 0 bps, and merchant settlement is 95–99% before rounding before external network or settlement costs. The quoted fee is not added on top. AIFP-2/x402 uses a separate `0/0` profile.

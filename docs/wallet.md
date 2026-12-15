@@ -1,5 +1,7 @@
 # Wallet Guide
 
+> Commercial economics effective 2026-12-15: AIFP-1 fee 1–5% (100–500 bps), standard 5%, zero creator/referral fee; merchant receives 95–99% before rounding and external costs. The binding quote and qualified route determine the actual settlement.
+
 This page explains the payer-wallet boundary in AIFP-1. It does not define or promise a particular custodial, MPC, fiat, or chain integration unless that capability is verified in the active implementation.
 
 ## AIFP-1 Wallet Requirement
@@ -33,7 +35,7 @@ A durable spend cap must be concurrency-safe and must not silently reset on proc
 
 ## Settlement Support
 
-Actual supported chains/assets are implementation facts. A route is only suitable for real AIFP-1 spend when its canonical target, asset decimals, transaction construction, `100/0` economics, settlement verifier, and end-to-end evidence are current.
+Actual supported chains/assets are implementation facts. A route is only suitable for real AIFP-1 spend when its canonical target, asset decimals, transaction construction, quoted 100–500 bps / zero creator economics, settlement verifier, and end-to-end evidence are current.
 
 ## Related Protocols
 

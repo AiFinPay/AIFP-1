@@ -1,5 +1,7 @@
 # Quick Start
 
+> Commercial economics effective 2026-12-15: AIFP-1 fee 1–5% (100–500 bps), standard 5%, zero creator/referral fee; merchant receives 95–99% before rounding and external costs. The binding quote and qualified route determine the actual settlement.
+
 Choose the guide that matches your integration context.
 
 | Path | Best for |
@@ -19,7 +21,7 @@ Before enabling real spend, read:
 - [Security Model](../security-model.md)
 - [Error Codes](../reference/error-codes.md)
 
-A route should only move from test to real spend after its canonical target, asset decimals, SDK transaction semantics, settlement verifier, current `100/0` economics, replay/idempotency behavior, and end-to-end evidence have been verified.
+A route should only move from test to real spend after its canonical target, asset decimals, SDK transaction semantics, settlement verifier, current quoted 100–500 bps / zero creator economics, replay/idempotency behavior, and end-to-end evidence have been verified.
 
 ## Package Status
 

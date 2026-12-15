@@ -1,5 +1,7 @@
 # AiFinPay AIFP-1 — Whitepaper
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 **A Merchant Monetization Layer for the Agent Economy**
 
 **Document:** AIFP-DOC-05  
@@ -37,7 +39,7 @@ The goal is not to claim that every automated request should be charged. Merchan
 
 ## 3. Current AIFP-1 Economics
 
-The reference action price is the **gross amount paid by the agent** for the AIFP-1 commercial action. The 1% AiFinPay protocol fee is deducted from gross; it is not added on top.
+The reference action price is the **gross amount paid by the agent** for the AIFP-1 commercial action. The agreed AiFinPay protocol fee is deducted from gross; it is not added on top.
 
 | Tier | Gross action price | Merchant 99% | AiFinPay 1% | Example workload |
 |---|---:|---:|---:|---|
@@ -50,9 +52,9 @@ Current merchant-monetization fee profile:
 ```text
 AIFP-1
   gross payer amount = 100% of quoted action price
-  treasuryBps        = 100   # 1% of gross to AiFinPay
+  treasuryBps        = agreed integer rate in [100, 500]
   creatorBps         = 0
-  merchant amount    = 99% of gross
+  merchant amount    = gross minus quoted fee
   payer total        = gross
   fee-on-top         = not permitted
 ```
@@ -91,7 +93,7 @@ sequenceDiagram
     A->>R: Sign and broadcast exactly gross amount locally
     R-->>A: Settlement reference
     A->>P: Submit quote + settlement reference
-    P->>R: Verify actual settlement and 99/1/0 split
+    P->>R: Verify actual settlement and quoted split
     P-->>A: Signed receipt after successful verification
     A->>M: Retry with receipt
     M->>M: Verify receipt locally
@@ -124,7 +126,7 @@ AIFP-1's security model requires the system to answer one question before tellin
 
 If the answer is no, the route must fail before payment.
 
-A receipt must not be issued merely because a client supplied a transaction hash. The verifier should confirm the chain/rail, contract/program, merchant recipient, token/asset, gross payer amount, merchant amount, AiFinPay fee amount, creator amount, quote/payment binding, finality, and current gross-inclusive `100/0` economics as applicable.
+A receipt must not be issued merely because a client supplied a transaction hash. The verifier should confirm the chain/rail, contract/program, merchant recipient, token/asset, gross payer amount, merchant amount, AiFinPay fee amount, creator amount, quote/payment binding, finality, and current gross-inclusive 100–500 bps / zero creator economics as applicable.
 
 A route that reports `treasuryBps=100` but treats the quoted AIFP-1 action price as merchant net and adds the fee on top is economically incompatible with current AIFP-1 and must not be treated as payment-live.
 
@@ -158,7 +160,7 @@ AIFP-1 does not guarantee that a merchant will receive a particular volume of ag
 For an agent, AIFP-1 is intended to make a paid resource machine-usable:
 
 - learn that payment is required from HTTP `402`;
-- obtain a deterministic gross quote and explicit 99/1/0 split;
+- obtain a deterministic gross quote and explicit quoted split;
 - check budget and policy against the gross payer amount before spending;
 - sign from its own wallet;
 - settle exactly the quoted gross amount rather than gross plus an undisclosed percentage;
@@ -175,8 +177,8 @@ HTTP status `402` is a shared HTTP primitive, not a protocol identity.
 |---|---|---|
 | Primary purpose | Merchant AI-traffic/resource monetization | Agent x402-style payment route |
 | Quoted price semantics | Gross payer amount | Provider-defined quoted amount |
-| Current AiFinPay fee | `1%` of gross / `100` bps | `0%` |
-| Merchant/provider settlement | `99%` of gross before external costs | `100%` of quoted provider amount before external costs |
+| Current AiFinPay fee | `1–5%` of gross / `100–500` bps (standard 5%) | `0%` |
+| Merchant/provider settlement | `95–99%` of gross before external costs | `100%` of quoted provider amount before external costs |
 | Creator/referral fee | `0` | `0` |
 | Protocol classification | AIFP-1 challenge/quote/receipt | x402-compatible route/version |
 
@@ -238,7 +240,7 @@ The repository may evolve through AIPs and versioned protocol changes.
 
 ## 15. Business Model
 
-The current AIFP-1 protocol business model is simple: the **agent's quoted action price is gross**, and AiFinPay receives exactly 1% of that successful gross AIFP-1 merchant monetization transaction under the current `100/0` profile. The merchant receives the remaining 99% before external network/settlement costs. The 1% is not an extra surcharge above the quoted AIFP-1 action price.
+The current AIFP-1 protocol business model is simple: the **agent's quoted action price is gross**, and AiFinPay receives the agreed 1–5% of successful gross AIFP-1 merchant monetization (standard 5%). The merchant receives the remaining 95–99% before external network/settlement costs. The fee is not an extra surcharge above the quoted AIFP-1 action price.
 
 AIFP-2/x402 currently has 0% AiFinPay protocol fee. Network gas or third-party settlement/facilitator costs are separate from AiFinPay's protocol revenue.
 

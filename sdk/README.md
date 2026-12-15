@@ -1,5 +1,7 @@
 ﻿# SDKs
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 AiFinPay SDKs provide merchant middleware, agent auto-pay clients, receipt verification, wallet binding, pricing helpers, and generated protocol types.
 
 ## Language Matrix
@@ -21,9 +23,9 @@ AiFinPay SDKs provide merchant middleware, agent auto-pay clients, receipt verif
 | `standard` | From `$0.0005` for simple reads, single records, and lightweight API requests. |
 | `complex` | From `$0.002` for search, aggregation, multi-source queries, and higher compute. |
 | `premium` | From `$0.005` for AI inference, GPU workloads, deep analytics, and premium data. |
-| `aifp1ProtocolFeeRate` | `0.01`, exactly 1% (`100` bps) for AIFP-1 merchant monetization. |
+| `aifp1ProtocolFeeRate` | `0.01–0.05` (100–500 bps; standard `0.05`) for AIFP-1 merchant monetization. |
 | `aifp1CreatorFeeRate` | `0`, creator/referral fee disabled in the current AIFP-1 profile. |
-| `aifp1MerchantSettlementRate` | `0.99`, before applicable network or settlement costs. |
+| `aifp1MerchantSettlementRate` | `0.95–0.99` before rounding and applicable network or settlement costs. |
 | `aifp2ProtocolFeeRate` | `0`, separate AIFP-2/x402 route profile. |
 
 ## SDK Architecture

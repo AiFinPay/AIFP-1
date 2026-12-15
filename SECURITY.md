@@ -52,7 +52,7 @@ Current AIFP-1 security requirements include:
 - Receipt expiry/TTL defined by the active receipt/profile and binding data; there is no universal 600-second protocol constant unless a ratified profile explicitly defines it.
 - Idempotency retention/deduplication long enough for the implementation's retry/reconciliation model; there is no universal 24-hour protocol constant unless a ratified profile explicitly defines it.
 - Pre-payment budget/policy checks. A valid settlement matching an already-issued payable quote must not be denied a receipt solely because a budget threshold is discovered after payment.
-- Current AIFP-1 gross-inclusive economics: `payer_total_amount = gross_amount`, merchant + protocol fee + creator = gross, AiFinPay 1% of gross, creator 0, no fee-on-top.
+- Current AIFP-1 gross-inclusive economics: `payer_total_amount = gross_amount`, merchant + protocol fee + creator = gross, AiFinPay 1–5% of gross (standard 5%), creator 0, no fee-on-top.
 
 ## Disclosure Process
 

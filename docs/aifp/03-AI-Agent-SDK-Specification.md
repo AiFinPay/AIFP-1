@@ -1,5 +1,7 @@
 # AIFP-1 AI Agent SDK Specification
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 **Document:** AIFP-DOC-03  
 **Audience:** AI-agent/SDK developers  
 **Status:** Draft implementation specification  
@@ -19,7 +21,7 @@ The SDK should make payment automation possible without giving the AiFinPay rece
 
 ## 2. Current Economics
 
-The AIFP-1 reference action price is the **gross amount paid by the agent**. The 1% AiFinPay protocol fee is deducted from gross; it is not added on top.
+The AIFP-1 reference action price is the **gross amount paid by the agent**. The agreed AiFinPay protocol fee is deducted from gross; it is not added on top.
 
 | Tier | Gross payer price | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -31,10 +33,10 @@ A valid current AIFP-1 quote uses:
 
 ```text
 routeClass          = AIFP-1
-treasuryBps         = 100
+treasuryBps         = agreed integer rate in [100, 500]
 creatorBps          = 0
 payerTotalAmount    = grossAmount
-protocolFeeAmount   = 1% of gross
+protocolFeeAmount   = floor(gross_units * treasuryBps / 10000) in base units
 creatorAmount       = 0
 merchantAmount      = grossAmount - protocolFeeAmount
 ```
@@ -84,16 +86,16 @@ Before signing anything, validate the binding quote:
 - quote is not expired;
 - `grossAmount` is within caller policy;
 - `payerTotalAmount === grossAmount` under exact arithmetic;
-- `treasuryBps === 100`;
+- integer `treasuryBps` in [100, 500] matching the quote;
 - `creatorBps === 0`;
 - `creatorAmount === 0`;
 - `merchantAmount + protocolFeeAmount + creatorAmount === grossAmount` in exact settlement units;
-- `protocolFeeAmount` is exactly the required 1% share under the selected asset/base-unit arithmetic;
+- `protocolFeeAmount` is exactly the quoted fee share under the selected asset/base-unit arithmetic;
 - asset/chain is permitted by caller policy;
 - settlement target is trusted/canonical for the selected route when a registry is used;
 - verifier readiness/capability is present when required by the implementation.
 
-If any required binding fails, do not pay. In particular, a quote or target that adds 1% above the displayed/quoted AIFP-1 action price MUST be rejected.
+If any required binding fails, do not pay. In particular, a quote or target that adds the fee above the displayed/quoted AIFP-1 action price MUST be rejected.
 
 Canonical Standard example:
 
@@ -116,7 +118,7 @@ The default crypto flow keeps signing local:
 ```text
 quote
   ↓
-SDK validates gross amount + 99/1/0 split
+SDK validates gross amount + quoted split
   ↓
 SDK builds transaction / wallet request for exactly gross amount
   ↓
@@ -148,7 +150,7 @@ It should not infer the ABI/IDL from a stale version string alone. A deployment 
 - supported asset/token metadata;
 - verifier status/provenance.
 
-Legacy `100/1` splitters and fee-on-top implementations must not be selected for current AIFP-1 payments. A target with `treasuryBps=100` is not sufficient evidence of compatibility unless its actual transfer semantics preserve `payer total = gross` and the 99/1/0 split.
+Legacy `100/1` splitters and fee-on-top implementations must not be selected for current AIFP-1 payments. A target with `treasuryBps=100` is not sufficient evidence of compatibility unless its actual transfer semantics preserve `payer total = gross` and the quoted split.
 
 ## 8. Monetary Arithmetic
 
@@ -221,7 +223,7 @@ async function fetchPaid(url, options) {
   await policy.assertAllowed(challenge);
 
   const quote = await createQuote(challenge);
-  validateAifp1Quote(quote); // gross-inclusive 100/0 + 99/1/0 conservation
+  validateAifp1Quote(quote); // gross-inclusive 100–500 bps and quoted amount conservation
   await policy.reserve(quote.grossAmount);
 
   try {
@@ -244,7 +246,7 @@ Actual implementations must handle the ambiguity of whether a broadcast occurred
 A combined SDK may support both:
 
 ```text
-AIFP-1 challenge → gross-inclusive AIFP-1 path: payer gross = merchant 99% + AiFinPay 1%
+AIFP-1 challenge → gross-inclusive AIFP-1 path: payer gross = merchant net + quoted AiFinPay fee
 x402 challenge   → AIFP-2 0/0 path
 ```
 

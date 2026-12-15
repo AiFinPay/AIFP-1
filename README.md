@@ -35,14 +35,26 @@ AIFP-1 is separate from [AIFP-2](https://github.com/AiFinPay/AIFP-2), AiFinPay's
 
 ## Current Economics
 
+**Commercial tariff:** AiFinPay charges 1–5% of successfully paid AIFP-1 merchant-monetization volume (100–500 bps). The standard commercial rate is 5%; lower rates are agreed individually. The fee is deducted from gross once, and the merchant receives 95–99% before external provider, network, FX or settlement costs.
+
+The agreed rate is bound to each quote. Settlement must match that quote on a qualified route; no deployment is implied.
+
 | Route | Standard | Complex | Premium | AiFinPay fee | Creator/referral |
 |---|---:|---:|---:|---:|---:|
-| **AIFP-1** | `$0.0005` | `$0.002` | `$0.005` | `1%` / `100` bps | `0` bps |
+| **AIFP-1** | `$0.0005` | `$0.002` | `$0.005` | `1–5%` / `100–500` bps (standard `5%`) | `0` bps |
 | **AIFP-2 (x402-compatible)** | provider-defined | provider-defined | provider-defined | `0%` | `0%` |
 
-For AIFP-1, the displayed/quoted action price is the **gross amount paid by the agent**. The 1% AiFinPay fee is deducted from that gross amount; it is **not added on top**. The merchant receives 99% before external network or settlement costs, and the creator/referral leg is 0%.
+For AIFP-1, the displayed/quoted action price is the **gross amount paid by the agent**. The agreed AiFinPay fee is deducted from that gross amount; it is **not added on top**. The merchant receives 95–99% before external network or settlement costs, and the creator/referral leg is 0%.
 
-Reference examples:
+Standard commercial tariff (5%, before external costs):
+
+| Tier | Agent gross payment | Merchant 95% | AiFinPay 5% |
+|---|---:|---:|---:|
+| Standard | `$0.0005` | `$0.000475` | `$0.000025` |
+| Complex | `$0.002` | `$0.0019` | `$0.0001` |
+| Premium | `$0.005` | `$0.00475` | `$0.00025` |
+
+Technical reference examples at 1%:
 
 | Tier | Agent gross payment | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -57,7 +69,7 @@ Legacy `$0.00001 / $0.00006 / $0.00010` pricing, `100/1` economics, and fee-on-t
 1. A payable quote must not be issued for a route the active verifier cannot validate.
 2. A receipt must not be issued merely because a client supplied a transaction hash.
 3. The payer keeps signing local; `/v1/pay` receives the settlement reference, not the private key or recovery phrase.
-4. AIFP-1 must use gross-inclusive `100/0` economics: gross payer amount = merchant amount + 1% AiFinPay fee; AIFP-2 must use `0/0`; cross-route fallback fails closed.
+4. AIFP-1 uses gross-inclusive 100–500 bps economics with zero creator fee: gross payer amount = merchant amount + quoted AiFinPay fee; AIFP-2 must use `0/0`; cross-route fallback fails closed.
 5. Monetary comparisons use exact decimals/integer base units with asset-decimal awareness.
 6. Replay, duplicate settlement consumption, and idempotency conflicts fail closed.
 
@@ -75,12 +87,12 @@ sequenceDiagram
     A->>M: Request protected resource
     M-->>A: 402 + AIFP-1 challenge
     A->>P: Request binding gross-inclusive quote
-    P-->>A: AIFP-1 quote (gross = merchant 99% + AiFinPay 1%)
+    P-->>A: AIFP-1 quote (gross = merchant amount + agreed AiFinPay fee)
     A->>W: Build + approve settlement under budget policy
     W->>R: Sign + broadcast locally
     R-->>A: tx_ref / settlement reference
     A->>P: Submit quote_id + tx_ref
-    P->>R: Verify actual settlement and 99/1 split
+    P->>R: Verify actual settlement and quoted split
     P-->>A: Signed receipt after verification
     A->>M: Retry + Payment-Receipt
     M->>M: Verify signature, audience, scope, amount/quota, expiry, replay

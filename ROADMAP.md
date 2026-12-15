@@ -4,8 +4,10 @@ AIFP-1 is a draft protocol/specification project. The roadmap separates protocol
 
 ## Current Baseline
 
+**Commercial tariff (15 December 2026):** AiFinPay charges 1–5% of successfully paid AIFP-1 volume (100–500 bps), standard 5%, lower rates individually agreed. The merchant receives 95–99% before external costs. The actual settlement route must support the quoted rate; no deployment is implied.
+
 - AIFP-1 merchant monetization uses gross reference prices `$0.0005 / $0.002 / $0.005` for Standard / Complex / Premium.
-- AIFP-1 settlement semantics are gross-inclusive `100/0`: payer settles gross, merchant receives 99% of gross, AiFinPay receives 1% of gross, creator/referral receives 0%; the 1% fee is not added on top.
+- AIFP-1 settlement semantics are gross-inclusive 100–500 bps with zero creator fee: payer settles gross, merchant receives gross minus agreed fee, AiFinPay receives 1–5% of gross (standard 5%), creator/referral receives 0%; the quoted fee is not added on top.
 - AIFP-2/x402 is a separate `0/0` AiFinPay fee profile.
 - Payer settlement is non-custodial in the preferred crypto flow: local signing/broadcast, then `tx_ref` verification.
 - Payable quotes require verifier-ready routes whose gross/net semantics match the quote.
@@ -16,7 +18,7 @@ Canonical AIFP-1 amount invariant:
 ```text
 payer_total_amount = gross_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
-protocol_fee_amount = 1% of gross under exact settlement base-unit arithmetic
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units under exact settlement base-unit arithmetic
 creator_amount = 0
 ```
 
@@ -35,7 +37,7 @@ creator_amount = 0
 
 1. Maintain one canonical gross-inclusive AIFP-1 economics and route model across all active documentation.
 2. Keep automated regressions that reject superseded active economics, gross-as-merchant examples, fee-on-top AIFP-1 semantics, and route confusion.
-3. Publish/maintain conformance vectors for gross `100/0`, exact 99/1/0 conservation, verifier-before-receipt, replay/idempotency, low-value rounding, and asset decimals.
+3. Publish/maintain conformance vectors for gross-inclusive 100–500 bps, exact quoted conservation, verifier-before-receipt, replay/idempotency, low-value rounding, and asset decimals.
 4. Link actual SDK/backend/contract releases to exact commits and deployment evidence.
 5. Prove route-specific end-to-end flows before marking chains/assets payment-live.
 6. Keep AIFP-2/x402 and AIFP-3 normative specifications in their own protocol homes.
@@ -52,7 +54,7 @@ A useful AIFP-1 conformance bundle should cover:
 - binding quote with gross, merchant, protocol-fee, creator, and payer-total amounts;
 - `payer_total_amount = gross_amount`;
 - exact `merchant + protocol fee + creator = gross` conservation;
-- Standard/Complex/Premium 99/1/0 vectors;
+- Standard/Complex/Premium 100 and 500 bps vectors;
 - fee-on-top rejection before payment;
 - verifier readiness before payment;
 - local payer signing/broadcast for exactly gross;

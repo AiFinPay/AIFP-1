@@ -1,5 +1,7 @@
 # AIFP-1 Architecture Overview
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 AIFP-1 separates merchant request authorization from payment settlement. The payer executes the selected settlement, a verifier confirms it against the binding quote, and a receipt authority issues paid-access proof. The merchant then verifies that proof locally before serving the protected resource.
 
 ## System Model
@@ -55,7 +57,7 @@ flowchart TB
 
 | Route | Payer/quote semantics | Treasury | Creator/referral | Merchant/provider | Purpose |
 |---|---|---:|---:|---:|---|
-| **AIFP-1** | gross payer amount; no fee-on-top | `100` bps of gross | `0` bps | `99%` of gross before external costs | Merchant AI-traffic/resource monetization |
+| **AIFP-1** | gross payer amount; no fee-on-top | `100–500` bps of gross (standard 500) | `0` bps | `95–99%` of gross before external costs | Merchant AI-traffic/resource monetization |
 | **AIFP-2/x402** | provider-defined quoted amount | `0` bps | `0` bps | `100%` of quoted provider amount before external costs | Separate agent-payment route |
 
 Current AIFP-1 gross reference prices are `$0.0005 / $0.002 / $0.005` for Standard / Complex / Premium.
@@ -65,18 +67,18 @@ Canonical AIFP-1 conservation:
 ```text
 payer_total_amount = gross_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
-protocol_fee_amount = 1% of gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in base units
 creator_amount = 0
 ```
 
-The 1% protocol fee is deducted from gross and is not added on top.
+The quoted protocol fee is deducted from gross and is not added on top.
 
 ## Trust Boundaries
 
 | Boundary | Security requirement |
 |---|---|
 | Agent → merchant | A `402` challenge is not payment proof; protected access requires valid receipt/policy |
-| Quote → payer | Quote must bind merchant/resource/gross amount/99-1 split/route and current gross-inclusive `100/0` economics |
+| Quote → payer | Quote must bind merchant/resource/gross amount/quoted split/route and current gross-inclusive 100–500 bps / zero creator economics |
 | Payer wallet → settlement rail | Signing remains local to the payer and settles exactly the quoted gross amount in the non-custodial crypto flow |
 | Settlement rail → verifier | Verifier checks actual chain/rail evidence, gross amount, merchant/protocol-fee split, and not merely the presence of a tx hash |
 | Verifier → receipt authority | Receipt is issued only after successful settlement verification |
@@ -95,7 +97,7 @@ asset decimals known?
   ↓ yes
 SDK/transaction semantics known?
   ↓ yes
-gross-inclusive 99/1/0 behavior proven?
+gross-inclusive quoted behavior proven?
   ↓ yes
 verifier supports exact route/profile?
   ↓ yes
@@ -104,7 +106,7 @@ payable quote may be issued
 
 Any required answer of `no` means fail **before payment**.
 
-A target is not compatible merely because it exposes `treasuryBps=100`. If it treats the AIFP-1 gross reference price as merchant net and adds 1% on top, it is not current AIFP-1.
+A target is not compatible merely because it exposes `treasuryBps=100`. If it treats the AIFP-1 gross reference price as merchant net and adds the fee on top, it is not current AIFP-1.
 
 ## Merchant Data Plane
 
@@ -125,7 +127,7 @@ Logical responsibilities include:
 
 - binding gross quote issuance;
 - route/deployment registry including gross-vs-net semantics;
-- settlement verification and 99/1/0 conservation;
+- settlement verification and quoted amount conservation;
 - receipt issuance;
 - key publication/rotation;
 - financial ledger/reconciliation;

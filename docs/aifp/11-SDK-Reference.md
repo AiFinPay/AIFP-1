@@ -13,14 +13,16 @@ An SDK must distinguish the product route before it constructs or signs a paymen
 
 | Route | Economics | Purpose |
 |---|---|---|
-| `AIFP-1` | gross-inclusive `treasuryBps=100`, `creatorBps=0` | Merchant AI-traffic/resource monetization |
+| `AIFP-1` | gross-inclusive `treasuryBps` 100–500, `creatorBps=0` | Merchant AI-traffic/resource monetization |
 | `AIFP-2/x402` | `treasuryBps=0`, `creatorBps=0` | Separate agent-payment route |
 
-For AIFP-1, the displayed/quoted action price is the **gross payer amount**. The SDK MUST NOT add the 1% protocol fee on top. It must preserve the canonical relationship: payer total = gross, merchant = 99% of gross, AiFinPay = 1% of gross, creator = 0.
+For AIFP-1, the displayed/quoted action price is the **gross payer amount**. The SDK MUST NOT add the quoted protocol fee on top. It must preserve the canonical relationship: payer total = gross, merchant = gross minus quoted fee, AiFinPay = quoted fee (1–5%), creator = 0.
 
 AIFP-1 helpers MUST NOT silently fall back to an AIFP-2, legacy `100/1`, or fee-on-top settlement target.
 
 ## 2. Current AIFP-1 Reference Prices
+
+The numerical split examples below use 100 bps (1%), the lower bound. The standard commercial rate is 500 bps (5%).
 
 | Tier | Gross price/action paid by agent | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -55,7 +57,7 @@ type Aifp1Quote = {
   merchantAmount: string;
   protocolFeeAmount: string;
   creatorAmount: "0";
-  treasuryBps: 100;
+  treasuryBps: number;
   creatorBps: 0;
   asset: string;
   chain: string;
@@ -73,17 +75,17 @@ quoteAifp1(request: Aifp1QuoteRequest): Promise<Aifp1Quote>
 The SDK MUST reject a quote when:
 
 - `routeClass !== "AIFP-1"`;
-- `treasuryBps !== 100`;
+- `!Number.isInteger(treasuryBps) || treasuryBps < 100 || treasuryBps > 500`;
 - `creatorBps !== 0`;
 - `payerTotalAmount !== grossAmount` under exact-decimal/base-unit comparison;
 - `merchantAmount + protocolFeeAmount + creatorAmount !== grossAmount`;
-- the protocol fee is not exactly 1% of gross under the selected base-unit arithmetic;
+- the protocol fee does not match the bound treasuryBps under the selected base-unit arithmetic;
 - `creatorAmount !== "0"`;
 - the quote is expired;
 - merchant/resource binding does not match the request;
 - the selected route is not in the SDK's trusted/verified registry when such a registry is used.
 
-For the Standard preset, a canonical USD-denominated quote breakdown is:
+For the Standard preset at the negotiated lower-bound 100 bps, a canonical USD-denominated quote breakdown is:
 
 ```json
 {
@@ -105,7 +107,7 @@ The SDK should construct the transaction for the payer but keep signing local to
 buildAifp1Settlement(quote: Aifp1Quote): Promise<UnsignedOrWalletReadyTransaction>
 ```
 
-The transaction MUST settle the quoted gross payer amount and produce the quoted merchant/protocol-fee split. An SDK MUST NOT transform a gross AIFP-1 quote into `gross + 1%` at signing time.
+The transaction MUST settle the quoted gross payer amount and produce the quoted merchant/protocol-fee split. An SDK MUST NOT transform a gross AIFP-1 quote into `gross + fee` at signing time.
 
 AIFP-1 SDK code MUST NOT require sending a private key, recovery phrase, or raw signing secret to the AiFinPay receipt service.
 
@@ -139,7 +141,7 @@ Expected behavior:
 2. if response is not an AIFP-1 `402`, return/route it normally;
 3. parse the AIFP-1 challenge;
 4. enforce caller budget/policy against the gross payer amount;
-5. obtain and validate the binding quote and 99/1/0 breakdown;
+5. obtain and validate the binding quote and quoted breakdown;
 6. build/sign/broadcast settlement locally for exactly the gross amount;
 7. submit the settlement reference for verification;
 8. receive a receipt only after verification;
@@ -150,7 +152,7 @@ Expected behavior:
 
 Budget enforcement must be concurrency-safe. A daily/window cap that resets on process restart or can be bypassed by two simultaneous calls is not sufficient for an autonomous payment SDK.
 
-Budget accounting MUST use the gross amount the payer is asked to settle, plus any separately disclosed network/gas cost according to the caller's policy. It MUST NOT budget against the 99% merchant amount while actually settling the 100% gross amount.
+Budget accounting MUST use the gross amount the payer is asked to settle, plus any separately disclosed network/gas cost according to the caller's policy. It MUST NOT budget against the net merchant amount while actually settling the 100% gross amount.
 
 An SDK implementation should use an atomic reserve/commit/release model or another durable equivalent when a persistent spend cap is promised.
 
@@ -213,7 +215,7 @@ Any language implementation claiming AIFP-1 conformance should preserve the same
 
 1. AIFP-1 route identification.
 2. Current reference prices `$0.0005 / $0.002 / $0.005` as gross payer prices.
-3. Exact gross-inclusive `100/0` economics: 99% merchant / 1% AiFinPay / 0% creator.
+3. Exact gross-inclusive 100–500 bps with zero creator fee economics: merchant gross minus quoted fee / 1–5% AiFinPay / 0% creator.
 4. Payer settlement amount equals gross amount; protocol fee is not added on top.
 5. Local payer signing/non-custodial settlement behavior where the selected rail supports it.
 6. Settlement verification before receipt issuance.

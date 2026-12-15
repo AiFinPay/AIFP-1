@@ -16,7 +16,7 @@ AIFP-1 should preserve, in priority order:
 3. **Correct merchant/resource/gross/split binding.**
 4. **Gross value conservation.** For current AIFP-1, payer total equals gross; merchant + AiFinPay fee + creator equals gross; fee-on-top is rejected.
 5. **No duplicate receipt entitlement from one settlement.**
-6. **No cross-route economic confusion.** AIFP-1 is gross-inclusive `100/0`; AIFP-2/x402 is `0/0`.
+6. **No cross-route economic confusion.** AIFP-1 is gross-inclusive 100–500 bps with zero creator fee; AIFP-2/x402 is `0/0`.
 7. **No private-key custody required for the non-custodial payer flow.**
 8. **Exact monetary arithmetic and correct token decimals.**
 9. **Replay/idempotency protection.**
@@ -39,7 +39,7 @@ flowchart LR
 The critical trust transitions are:
 
 - **quote → signing:** client trusts route/economic metadata enough to spend the quoted gross amount;
-- **settlement → receipt:** verifier determines whether actual payment matches the quote and required 99/1/0 split;
+- **settlement → receipt:** verifier determines whether actual payment matches the quote and required quoted split;
 - **receipt → access:** merchant determines whether the receipt authorizes this resource/scope.
 
 ## 3. Current Economic Security Invariant
@@ -49,15 +49,15 @@ Current AIFP-1:
 ```text
 gross_amount         = commercial amount paid by the agent
 payer_total_amount   = gross_amount
-treasuryBps          = 100
+treasuryBps          = agreed integer rate in [100, 500]
 creatorBps           = 0
-protocol_fee_amount  = 1% of gross
+protocol_fee_amount  = floor(gross_units * treasury_bps / 10000) in asset base units
 creator_amount       = 0
 merchant_amount      = gross_amount - protocol_fee_amount
 merchant + protocol_fee + creator = gross
 ```
 
-The 1% AiFinPay fee is **deducted from gross**. A route that adds 1% above the displayed/quoted AIFP-1 action price is economically incompatible with the current profile and MUST fail closed before payment.
+The agreed AiFinPay fee is **deducted from gross**. A route that adds 1% above the displayed/quoted AIFP-1 action price is economically incompatible with the current profile and MUST fail closed before payment.
 
 Current AIFP-2/x402:
 
@@ -135,10 +135,10 @@ A binding quote should include enough immutable context to decide exactly what t
 - resource/scope;
 - `gross_amount`;
 - `payer_total_amount` (equal to gross for current AIFP-1);
-- `merchant_amount` (99% of gross under current profile);
-- `protocol_fee_amount` (1% of gross under current profile);
+- `merchant_amount` (gross minus quoted fee);
+- `protocol_fee_amount` (quoted fee calculated from treasuryBps);
 - `creator_amount` (zero);
-- `treasuryBps=100`;
+- the quoted `treasuryBps` (100–500);
 - `creatorBps=0`;
 - asset/token;
 - chain/network;
@@ -172,7 +172,7 @@ and:
 ```text
 agent sees gross price X
 → implementation treats X as merchant net
-→ adds 1% on top
+→ adds the fee on top
 → payer is charged more than the AIFP-1 quote semantics allow
 ```
 
@@ -206,14 +206,14 @@ For an on-chain route, verify as applicable:
 9. expected token/asset;
 10. payer settlement amount equals quoted gross amount;
 11. merchant amount equals the quoted merchant share;
-12. AiFinPay protocol-fee amount equals the quoted 1% share;
+12. AiFinPay protocol-fee amount equals the quoted fee share;
 13. creator/referral amount is zero;
 14. merchant + protocol fee + creator equals gross exactly;
 15. quote/payment/order identifier binding;
-16. active gross-inclusive `100/0` economics;
+16. active gross-inclusive 100–500 bps with zero creator fee economics;
 17. settlement has not already been consumed for another receipt.
 
-An RPC `200 OK`, a transaction hash, a matching recipient, or `treasuryBps=100` alone is not enough. A fee-on-top implementation with `100` bps is still an economic mismatch.
+An RPC `200 OK`, a transaction hash, a matching recipient, or the quoted `treasuryBps` (100–500) alone is not enough. A fee-on-top implementation with `100` bps is still an economic mismatch.
 
 ## 8. Token Decimals And Exact Arithmetic
 
@@ -232,7 +232,7 @@ Tests should cover:
 
 ## 9. Fee Rounding
 
-AIFP-1 requires a non-zero 1% treasury leg. With integer arithmetic, sufficiently small gross values may round that leg to zero.
+AIFP-1 requires a non-zero quoted treasury leg. With integer arithmetic, sufficiently small gross values may round that leg to zero.
 
 If the contract rejects such an amount, the minimum must be derived from the token/contract semantics, not a universal raw-unit constant whose economic value changes by asset decimals.
 
@@ -376,16 +376,16 @@ Record enough to investigate and reconcile payments without storing secrets:
 - verifier outcome;
 - finality/reconciliation state.
 
-Current AIFP-1 reconciliation should alert on any creator amount above zero, any payer total different from gross, any failure of `merchant + fee + creator = gross`, any fee-on-top result, or a treasury profile other than `100` bps unless the record is explicitly legacy/historical.
+Current AIFP-1 reconciliation should alert on any creator amount above zero, any payer total different from gross, any failure of `merchant + fee + creator = gross`, any fee-on-top result, or a treasury profile outside integer 100–500 bps or different from the bound quote unless the record is explicitly legacy/historical.
 
 ## 20. Release Security Gate
 
 Before an AIFP-1 route is publicly marked payment-live:
 
 - [ ] exact source/version identified;
-- [ ] economics are gross-inclusive `100/0`;
+- [ ] economics are gross-inclusive 100–500 bps with zero creator fee;
 - [ ] displayed/reference action price is the gross payer amount;
-- [ ] payer settlement equals gross and no 1% fee is added on top;
+- [ ] payer settlement equals gross and no additional fee is added on top;
 - [ ] merchant + protocol fee + creator equals gross exactly;
 - [ ] token decimals verified;
 - [ ] quote refuses unverifiable or fee-on-top routes before payment;

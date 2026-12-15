@@ -2,7 +2,9 @@
 
 AiFinPay prices agent work as small, explicit, resource-scoped actions. The merchant controls the action tier. The agent controls wallet policy and budget approval.
 
-**Effective economics: 14 August 2026.**
+**Commercial tariff:** AiFinPay charges 1–5% of successfully paid AIFP-1 merchant-monetization volume (100–500 bps). The standard commercial rate is 5%; lower rates are agreed individually. The fee is deducted from gross once, and the merchant receives 95–99% before external provider, network, FX or settlement costs.
+
+The 100 bps examples below illustrate the lower bound. Actual settlement must match the bound quote and qualified route; this specification does not change deployed contracts.
 
 ## Action Pricing
 
@@ -21,9 +23,9 @@ Merchants may price actions above these starting tiers according to resource val
 | Rule | Value |
 |---|---|
 | Agent/payer commercial amount | **100% gross quoted amount** |
-| AiFinPay Protocol Fee | **Exactly 1% of gross** (`treasuryBps = 100`) |
+| AiFinPay Protocol Fee | **1–5% of gross** (standard 5%; 100–500 bps commercial range) |
 | Creator fee | **0%** (`creatorBps = 0`) |
-| Merchant settlement | **99% of gross** before external network or settlement costs |
+| Merchant settlement | **95–99% of gross** before external network or settlement costs |
 | Fee-on-top | **Not permitted for current AIFP-1 economics** |
 | External costs | Gas, processor, payout, FX, or settlement rail costs may apply separately |
 | Failed payment | No successful transaction fee |
@@ -33,15 +35,23 @@ Canonical relationship:
 
 ```text
 gross_amount = amount paid by the agent for the AIFP-1 action
-protocol_fee_amount = gross_amount × 1%
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units
 creator_amount = 0
 merchant_amount = gross_amount - protocol_fee_amount
 payer_settlement_amount = gross_amount
 ```
 
-In token base units, the calculation MUST use exact integer arithmetic and the actual token decimals. If the configured amount is too small for the 1% fee to produce a non-zero base-unit result, the route must fail closed or aggregate actions into a larger batch; it must not silently switch to fee-on-top semantics.
+In token base units, the calculation MUST use exact integer arithmetic and the actual token decimals. If the configured amount is too small for the quoted fee to produce a non-zero base-unit result, the route must fail closed or aggregate actions into a larger batch; it must not silently switch to fee-on-top semantics.
 
-### Reference examples
+Standard commercial tariff (5%, before external costs):
+
+| Tier | Agent gross payment | Merchant 95% | AiFinPay 5% |
+|---|---:|---:|---:|
+| Standard | `$0.0005` | `$0.000475` | `$0.000025` |
+| Complex | `$0.002` | `$0.0019` | `$0.0001` |
+| Premium | `$0.005` | `$0.00475` | `$0.00025` |
+
+### Reference examples at 1% (lower bound)
 
 | Tier | Gross paid by agent | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -64,8 +74,8 @@ AIFP-1 economics are distinct from AIFP-2/x402 agent payments. AIFP-2 carries **
 ```mermaid
 flowchart LR
     Agent["Agent wallet"] --> Gross["Gross AIFP-1 action price"]
-    Gross --> Fee["1% AiFinPay protocol fee"]
-    Gross --> Merchant["99% merchant settlement"]
+    Gross --> Fee["1–5% AiFinPay protocol fee"]
+    Gross --> Merchant["95–99% merchant settlement"]
     Merchant --> Costs["External network / settlement costs if applicable"]
     Merchant --> Payout["Merchant payout"]
 ```

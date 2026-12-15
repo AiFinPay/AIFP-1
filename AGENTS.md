@@ -102,9 +102,9 @@ Do not change these without an accepted AIP and a migration plan:
 | Constant | Value |
 |---|---|
 | AIFP-1 reference-price semantics | **gross payer amount**; protocol fee is deducted from gross, never added on top |
-| AIFP-1 protocol fee | `0.01` (1% of gross, `100` bps) |
+| AIFP-1 protocol fee | `0.01–0.05` (1–5% of gross, 100–500 bps; standard 500 bps) |
 | AIFP-1 creator/referral fee | `0` (0 bps) |
-| AIFP-1 merchant settlement rate | `0.99` (99% of gross, before network/settlement costs) |
+| AIFP-1 merchant settlement rate | `0.95–0.99` (95–99% before rounding and network/settlement costs) |
 | AIFP-1 payer settlement amount | `1.00` of gross (`payer_total_amount = gross_amount`) |
 | AIFP-2/x402 AiFinPay protocol fee | `0` (0%, separate route profile) |
 | Tier `standard` gross price | from `$0.0005` |
@@ -126,11 +126,11 @@ Current AIFP-1 amount conservation is normative:
 ```text
 payer_total_amount = gross_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
-protocol_fee_amount = 1% of gross under exact settlement base-unit arithmetic
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units under exact settlement base-unit arithmetic
 creator_amount = 0
 ```
 
-Never use the gross tier value as `merchant_amount`. Never implement or document the current AIFP-1 1% fee as an additional surcharge above the displayed/quoted action price.
+Never use the gross tier value as `merchant_amount`. Never implement or document the current AIFP-1 fee as an additional surcharge above the displayed/quoted action price.
 
 Budget/policy rejection belongs **before signing/broadcasting**. A `/v1/pay` settlement-verification path must not deny the receipt for an otherwise valid settlement matching an already-issued payable quote solely because a budget threshold is discovered after payment.
 

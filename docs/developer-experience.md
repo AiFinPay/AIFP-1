@@ -1,5 +1,7 @@
 # Developer Experience
 
+> Commercial economics effective 2026-12-15: AIFP-1 fee 1–5% (100–500 bps), standard 5%, zero creator/referral fee; merchant receives 95–99% before rounding and external costs. The binding quote and qualified route determine the actual settlement.
+
 AIFP-1 developer documentation should be predictable, machine-readable, and explicit about the difference between protocol design and verified implementation availability.
 
 ## Developer Surfaces
@@ -19,7 +21,7 @@ AIFP-1 developer documentation should be predictable, machine-readable, and expl
 
 ## Quality Bar
 
-- Every active surface uses `$0.0005 / $0.002 / $0.005` and AIFP-1 `100/0`.
+- Every active surface uses `$0.0005 / $0.002 / $0.005` and AIFP-1 100–500 bps / zero creator.
 - AIFP-2/x402 `0/0` is explicit and separate.
 - AIFP-3 identity is not embedded as a normative AIFP-1 payment API.
 - Examples use local payer signing and `tx_ref` verification rather than sending private keys.

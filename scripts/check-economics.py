@@ -19,6 +19,7 @@ CANONICAL_FILES = {
 
 REQUIRED_SNIPPETS = {
     "rfc": [
+        "100–500",
         "gross-inclusive",
         "payer_total_amount  = gross_amount",
         "merchant_amount + protocol_fee_amount + creator_amount = gross_amount",
@@ -31,6 +32,8 @@ REQUIRED_SNIPPETS = {
         "Fee-on-top | **Not permitted for current AIFP-1 economics**",
     ],
     "openapi": [
+        "minimum: 100",
+        "maximum: 500",
         'gross_amount: "0.0005"',
         'payer_total_amount: "0.0005"',
         'merchant_amount: "0.000495"',
@@ -38,6 +41,8 @@ REQUIRED_SNIPPETS = {
         'creator_amount: "0"',
     ],
     "schemas": [
+        '"minimum": 100',
+        '"maximum": 500',
         '"gross_amount": "0.0005"',
         '"payer_total_amount": "0.0005"',
         '"merchant_amount": "0.000495"',
@@ -79,10 +84,14 @@ try:
     expected = {
         "settlement_semantics": "gross-inclusive",
         "reference_price_semantics": "gross-payer-amount",
-        "merchant_share": "0.99",
-        "protocol_fee_share": "0.01",
+        "merchant_share_min": "0.95",
+        "merchant_share_max": "0.99",
+        "protocol_fee_share_min": "0.01",
+        "protocol_fee_share_max": "0.05",
         "creator_share": "0",
-        "treasury_bps": 100,
+        "treasury_bps_min": 100,
+        "treasury_bps_max": 500,
+        "treasury_bps_standard": 500,
         "creator_bps": 0,
         "fee_on_top": False,
     }
@@ -113,4 +122,10 @@ if errors:
         print(f"- {error}")
     sys.exit(1)
 
-print("AIFP-1 economics conformance OK: gross payer price, 99/1/0 split, fee-on-top=false")
+for bps in range(100, 501):
+    for gross in (500, 2000, 5000, 10003, 10**24):
+        fee = gross * bps // 10000
+        assert fee > 0 and gross - fee + fee == gross
+assert 500 * 100 // 10000 == 5
+assert 500 * 500 // 10000 == 25
+print("AIFP-1 economics conformance OK: gross payer price, 100–500 bps, zero creator, fee-on-top=false")

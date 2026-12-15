@@ -1,5 +1,7 @@
 # Agent Autopay Example
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 This example shows an agent consuming a paid resource without human checkout.
 
 ```ts
@@ -21,7 +23,7 @@ const response = await agent.fetch("https://merchant.example.com/api/data", {
 console.log(await response.json());
 ```
 
-For AIFP-1, budget policy is evaluated against the **gross payer amount**. Under the current Standard profile, gross `$0.0005` means merchant `$0.000495`, AiFinPay `$0.000005`, creator `0`; no extra 1% is added above `$0.0005`.
+For AIFP-1, budget policy is evaluated against the **gross payer amount**. In this Standard example at 100 bps, gross `$0.0005` means merchant `$0.000495`, AiFinPay `$0.000005`, creator `0`; no extra fee is added above `$0.0005`.
 
 The SDK should:
 
@@ -29,7 +31,7 @@ The SDK should:
 2. Parse merchant/resource/pricing data.
 3. Check budget policy against the gross payer price.
 4. Request a binding quote.
-5. Validate `route_class=AIFP-1`, `treasury_bps=100`, `creator_bps=0`, `payer_total_amount=gross_amount`, and exact `merchant + protocol_fee + creator = gross` conservation.
+5. Validate `route_class=AIFP-1`, integer `treasury_bps` in [100, 500] matching the quote, `creator_bps=0`, `payer_total_amount=gross_amount`, and exact `merchant + protocol_fee + creator = gross` conservation.
 6. Reject a fee-on-top target before signing.
 7. Build the canonical settlement transaction for exactly the gross amount.
 8. Sign and broadcast from the payer wallet locally.

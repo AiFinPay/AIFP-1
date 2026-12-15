@@ -1,5 +1,7 @@
 # AIFP-1 Branding & Editorial Guidelines
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 **Document:** AIFP-DOC-13  
 **Status:** Active repository style guidance
 
@@ -33,9 +35,9 @@ Current AIFP-1 reference values:
 | Standard gross payer price | `$0.0005` |
 | Complex gross payer price | `$0.002` |
 | Premium gross payer price | `$0.005` |
-| AiFinPay protocol fee | `1%` / `100` bps of gross |
+| AiFinPay protocol fee | `1–5%` / `100–500` bps of gross (standard 5%) |
 | Creator/referral fee | `0` bps |
-| Merchant amount | `99%` of gross before external network/settlement costs |
+| Merchant amount | `95–99%` of gross before external network/settlement costs |
 | Payer settlement amount | `100%` of gross |
 | Fee-on-top | Not current AIFP-1 semantics |
 
@@ -47,14 +49,14 @@ Old microcent prices, `100/1`, and fee-on-top AIFP-1 behavior belong only in cle
 
 - Use decimal strings in API/JSON examples: `"0.0005"`, not floating-point literals when exactness matters.
 - Use **gross amount** for the full AIFP-1 commercial price paid by the agent.
-- Use **merchant amount** only for the merchant's 99% net share after the AiFinPay fee.
-- Use **protocol fee amount** for the 1% AiFinPay share deducted from gross.
+- Use **merchant amount** only for the merchant's net share after the AiFinPay fee.
+- Use **protocol fee amount** for the agreed AiFinPay share deducted from gross.
 - Use **creator amount** for the creator/referral share; under the current profile it is zero.
 - Use **payer total amount** for the settlement-rail amount; under current AIFP-1 it equals gross.
 - For on-chain amounts, document token base units and decimals explicitly.
 - Never round away a fee/profile mismatch in security-sensitive examples.
 - Never use the gross reference tier value as `merchant_amount`.
-- Never describe the 1% AIFP-1 fee as added on top of the displayed/quoted action price.
+- Never describe the quoted AIFP-1 fee as added on top of the displayed/quoted action price.
 - Distinguish external network gas from the AIFP-1 commercial gross amount.
 
 ## 4. Protocol Terminology
@@ -64,8 +66,8 @@ Use these terms consistently:
 - **AIFP-1 challenge** — merchant payment-required message using HTTP `402`;
 - **binding quote** — authoritative pre-payment merchant/resource/route/gross/split statement;
 - **gross amount** — full commercial AIFP-1 amount settled by the payer, excluding external network/gas cost;
-- **merchant amount** — 99% merchant share of gross under the current profile;
-- **protocol fee amount** — 1% AiFinPay share of gross under the current profile;
+- **merchant amount** — gross minus the quoted fee;
+- **protocol fee amount** — quoted 1–5% fee;
 - **settlement reference / `tx_ref`** — evidence submitted after payer execution;
 - **settlement verifier** — component that checks the actual chain/rail evidence and gross-inclusive split;
 - **receipt** — signed paid-access authorization issued after verified settlement;

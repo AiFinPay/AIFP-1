@@ -1,5 +1,7 @@
 # Python AIFP-1 Quick Start
 
+> AIFP-1 commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Examples with a 99/1 split illustrate the lower-bound 100 bps rate. Settlement uses the authorized quoted rate on a qualified route.
+
 This page demonstrates the AIFP-1 protocol flow in Python-style pseudocode. Verify actual package names, published versions, and current APIs in their source/package registries before using package-specific code.
 
 ## Current Economics
@@ -44,7 +46,7 @@ async def pay_aifp1_resource(url, http, wallet):
 
     if quote.get("route_class") != "AIFP-1":
         raise RuntimeError("route mismatch")
-    if int(quote.get("treasury_bps", -1)) != 100:
+    if type(quote.get("treasury_bps")) is not int or not 100 <= quote["treasury_bps"] <= 500:
         raise RuntimeError("treasury fee mismatch")
     if int(quote.get("creator_bps", -1)) != 0:
         raise RuntimeError("creator fee mismatch")
@@ -82,7 +84,7 @@ async def pay_aifp1_resource(url, http, wallet):
 ## Safety Requirements
 
 - distinguish AIFP-1 from x402 before payment;
-- validate `100/0` economics before signing;
+- validate 100–500 bps / zero creator economics before signing;
 - apply budget/policy before signing;
 - use `decimal.Decimal` or integer token units for money, not `float`;
 - derive token amounts from actual token decimals;
