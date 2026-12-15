@@ -33,16 +33,22 @@ request
 
 AIFP-1 is separate from [AIFP-2](https://github.com/AiFinPay/AIFP-2), AiFinPay's programmable agent-payment protocol. Both may use HTTP `402`; AIFP-2 exposes an x402 v2 compatibility profile while preserving its own protocol identity and `0/0` economics.
 
-## Current Economics
+## Current Commercial Economics
+
+**Commercial pricing (15 December 2026):** AiFinPay charges 1–5% (100–500 basis points) of successfully paid AIFP-1 merchant-monetization volume, with 5% as the standard commercial rate and lower rates agreed individually. The fee is deducted once from the gross quoted amount; the merchant receives 95–99% before external network, FX, processor or payout costs. Creator/referral remains 0%; the separate AIFP-2/x402 payment route remains `0/0`.
+
+**Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
+
+### Reference settlement profile (100 bps)
 
 | Route | Standard | Complex | Premium | AiFinPay fee | Creator/referral |
 |---|---:|---:|---:|---:|---:|
-| **AIFP-1** | `$0.0005` | `$0.002` | `$0.005` | `1%` / `100` bps | `0` bps |
+| **AIFP-1** | `$0.0005` | `$0.002` | `$0.005` | `1–5%` / `100–500` bps (commercial); `100` bps reference | `0` bps |
 | **AIFP-2 (x402-compatible)** | provider-defined | provider-defined | provider-defined | `0%` | `0%` |
 
-For AIFP-1, the displayed/quoted action price is the **gross amount paid by the agent**. The 1% AiFinPay fee is deducted from that gross amount; it is **not added on top**. The merchant receives 99% before external network or settlement costs, and the creator/referral leg is 0%.
+For AIFP-1, the displayed/quoted action price is the **gross amount paid by the agent**. In the 100 bps reference profile, the 1% AiFinPay fee is deducted from that gross amount; it is **not added on top**. The merchant receives 99% before external network or settlement costs, and the creator/referral leg is 0%.
 
-Reference examples:
+Reference examples at 1% (not the standard commercial tariff):
 
 | Tier | Agent gross payment | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -57,7 +63,7 @@ Legacy `$0.00001 / $0.00006 / $0.00010` pricing, `100/1` economics, and fee-on-t
 1. A payable quote must not be issued for a route the active verifier cannot validate.
 2. A receipt must not be issued merely because a client supplied a transaction hash.
 3. The payer keeps signing local; `/v1/pay` receives the settlement reference, not the private key or recovery phrase.
-4. AIFP-1 must use gross-inclusive `100/0` economics: gross payer amount = merchant amount + 1% AiFinPay fee; AIFP-2 must use `0/0`; cross-route fallback fails closed.
+4. The existing 100 bps reference implementation must use gross-inclusive `100/0` economics: gross payer amount = merchant amount + 1% AiFinPay fee; AIFP-2 must use `0/0`; cross-route fallback fails closed.
 5. Monetary comparisons use exact decimals/integer base units with asset-decimal awareness.
 6. Replay, duplicate settlement consumption, and idempotency conflicts fail closed.
 
