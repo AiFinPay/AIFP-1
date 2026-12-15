@@ -2,7 +2,11 @@
 
 AiFinPay prices agent work as small, explicit, resource-scoped actions. The merchant controls the action tier. The agent controls wallet policy and budget approval.
 
-**Effective economics: 14 August 2026.**
+**Commercial pricing (15 December 2026):** AiFinPay charges 1–5% (100–500 basis points) of successfully paid AIFP-1 merchant-monetization volume, with 5% as the standard commercial rate and lower rates agreed individually. The fee is deducted once from the gross quoted amount; the merchant receives 95–99% before external network, FX, processor or payout costs. Creator/referral remains 0%; the separate AIFP-2/x402 payment route remains `0/0`.
+
+**Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
+
+**Technical reference profile: 14 August 2026 (100 bps).**
 
 ## Action Pricing
 
@@ -16,7 +20,7 @@ The reference action price is the **gross amount paid by the agent**, excluding 
 
 Merchants may price actions above these starting tiers according to resource value and workload, but the same gross-inclusive fee rule applies unless a future protocol revision explicitly changes it.
 
-## Fee Rule
+## Fee Rule — Existing 100 bps Reference Profile
 
 | Rule | Value |
 |---|---|
@@ -41,7 +45,7 @@ payer_settlement_amount = gross_amount
 
 In token base units, the calculation MUST use exact integer arithmetic and the actual token decimals. If the configured amount is too small for the 1% fee to produce a non-zero base-unit result, the route must fail closed or aggregate actions into a larger batch; it must not silently switch to fee-on-top semantics.
 
-### Reference examples
+### Reference examples at 1%
 
 | Tier | Gross paid by agent | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
