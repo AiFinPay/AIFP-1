@@ -7,8 +7,6 @@
 
 This document defines the behavior an AIFP-1 SDK should expose. It does **not** assert that every language package, class name, or method shown in older drafts is published or production-ready. Package-specific documentation must be verified against the actual package/repository before being presented as available.
 
-The commercial range is 100–500 bps (1–5%), standard 500 bps. The existing fixed 100 bps wire profile below remains unchanged. See draft [AIP-32](../../aips/aip-0032.md) for the proposed versioned profile; it is not activated or a production capability.
-
 ## 1. Route Model
 
 An SDK must distinguish the product route before it constructs or signs a payment:
