@@ -8,8 +8,6 @@ This project follows semantic versioning for code artifacts and explicit protoco
 
 ### Added
 
-- **2026-12-15 commercial policy:** 100–500 bps (1–5%) on successful AIFP-1 gross volume, standard 500 bps. Draft AIP-32 and separate reference schema/tests propose a versioned profile; the fixed 100 bps existing wire profile remains unchanged pending qualification.
-
 - Premium repository README with architecture diagrams, navigation, quick starts, and protocol overview.
 - Documentation portal structure under `docs/`.
 - Repository governance files: contributing guide, security policy, support policy, code of conduct, roadmap, and license.
@@ -18,6 +16,8 @@ This project follows semantic versioning for code artifacts and explicit protoco
 - Economics conformance check that fails CI when active AIFP-1 surfaces reintroduce gross-as-merchant examples or lose the canonical gross/split markers.
 
 ### Changed
+
+- **Commercial tariff (2026-12-15):** AIFP-1 merchant-monetization fee is 1–5%, standard 5%, with individually agreed lower rates. Documentation update only; existing settlement contracts are unchanged.
 
 - Repositioned the repository as the official AiFinPay AIFP-1 merchant-monetization protocol home.
 - **Canonical economics amendment (2026-08-14):** AIFP-1 reference action tiers are `standard=$0.0005`, `complex=$0.002`, `premium=$0.005`; the current AIFP-1 fee profile is exactly `100/0` (1% AiFinPay, 0 bps creator/referral), while AIFP-2/x402 is a separate `0/0` AiFinPay fee profile.
