@@ -1,5 +1,7 @@
 # AIFP-1 Merchant Integration Guide
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 **Document:** AIFP-DOC-02  
 **Audience:** Merchant/backend engineers  
 **Status:** Draft implementation guidance  
@@ -17,11 +19,11 @@ A merchant integration needs to do five things:
 4. verify an AIFP-1 receipt locally before granting access;
 5. meter/consume the receipt or paid quota safely.
 
-AIFP-1 is **not the same thing as AIFP-2/x402**. Both may use HTTP `402`, but AIFP-1 uses the current merchant-monetization economic profile `100/0`; AIFP-2 uses `0/0`.
+AIFP-1 is **not the same thing as AIFP-2/x402**. Both may use HTTP `402`, but AIFP-1 uses the current merchant-monetization economic profile 100–500 bps / zero creator; AIFP-2 uses `0/0`.
 
 ## 2. Current Pricing And Economics
 
-The price shown to the agent is the **gross AIFP-1 action price**. The agent settles that gross amount. AiFinPay receives 1% from gross, the merchant receives 99%, and no creator/referral fee is charged. The 1% protocol fee is **not added on top** of the displayed action price.
+The price shown to the agent is the **gross AIFP-1 action price**. The agent settles that gross amount. AiFinPay receives the agreed 1–5% from gross, the merchant receives gross minus the fee, and no creator/referral fee is charged. The quoted protocol fee is **not added on top** of the displayed action price.
 
 | Tier | Gross action price | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -34,9 +36,9 @@ Current AIFP-1 settlement profile:
 ```text
 gross_amount        = amount paid by the agent
 payer_total_amount  = gross_amount
-treasuryBps         = 100   # exactly 1% of gross to AiFinPay
+treasuryBps         = agreed integer rate in [100, 500]
 creatorBps          = 0
-protocol_fee_amount = 1% of gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in base units
 creator_amount      = 0
 merchant_amount     = gross_amount - protocol_fee_amount
 ```
@@ -58,11 +60,11 @@ sequenceDiagram
     A->>M: Request protected resource
     M-->>A: 402 + AIFP-1 challenge
     A->>P: Request binding quote
-    P-->>A: Gross-inclusive AIFP-1 quote (99/1/0)
+    P-->>A: Gross-inclusive AIFP-1 quote (quoted split)
     A->>R: Sign + broadcast gross settlement from payer wallet
     R-->>A: tx_ref / settlement reference
     A->>P: Submit quote_id + tx_ref
-    P->>R: Verify gross amount + 99/1 split
+    P->>R: Verify gross amount + quoted split
     P-->>A: Signed receipt only after verification
     A->>M: Retry + receipt
     M->>M: Verify receipt locally
@@ -92,7 +94,7 @@ Content-Type: application/json
 }
 ```
 
-Here `reference_price_usd` is the gross price the payer expects to settle, not the 99% merchant-net amount.
+Here `reference_price_usd` is the gross price the payer expects to settle, not the merchant-net amount.
 
 Challenge generation must be side-effect free. Returning a `402` must not itself consume paid quota or charge the payer.
 
@@ -201,7 +203,7 @@ If a hosted gateway proxies to a merchant upstream:
 
 ## 10. Route And Settlement Readiness
 
-The merchant should only expose a payable AIFP-1 route when the selected settlement path is verifier-ready and implements the gross-inclusive 99/1/0 split.
+The merchant should only expose a payable AIFP-1 route when the selected settlement path is verifier-ready and implements the gross-inclusive quoted split.
 
 A route is not ready merely because:
 
@@ -213,7 +215,7 @@ A route is not ready merely because:
 
 The full payment path should prove:
 
-`402 → gross quote → payer settles gross → verifier → 99% merchant / 1% AiFinPay / 0% creator → receipt → merchant verification → protected access → replay rejection`
+`402 → gross quote → payer settles gross → verifier → merchant net / agreed 1–5% AiFinPay / 0% creator → receipt → merchant verification → protected access → replay rejection`
 
 If the verifier is unavailable or does not understand the deployed contract/profile, fail before payment.
 
@@ -239,8 +241,8 @@ Do not turn a verifier outage into a `200` or a paid-access bypass.
 Before production authorization for a merchant integration:
 
 - [ ] AIFP-1 vs AIFP-2 route detection is explicit.
-- [ ] Current AIFP-1 economics are gross-inclusive `100/0`: payer gross = merchant 99% + AiFinPay 1%, creator 0%.
-- [ ] The displayed/reference action price is the gross payer amount; 1% is not added on top.
+- [ ] Current AIFP-1 economics are gross-inclusive 100–500 bps / zero creator: payer gross = merchant net + quoted AiFinPay fee, creator 0%.
+- [ ] The displayed/reference action price is the gross payer amount; the fee is not added on top.
 - [ ] Current reference tier values are used where presets are selected.
 - [ ] Unsupported/unverifiable settlement routes fail before payment.
 - [ ] Receipt signature/audience/resource/expiry/amount checks fail closed.
