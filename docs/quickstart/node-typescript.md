@@ -92,7 +92,7 @@ async function payAifp1Resource(url: string) {
 ## Required Safety Properties
 
 - classify AIFP-1 separately from x402;
-- validate quote economics `100/0` before signing;
+- validate quoted 100–500 bps economics before signing;
 - enforce budget before signing/broadcasting;
 - use exact decimal/integer money arithmetic;
 - use the canonical deployment/ABI/IDL for the selected route;
