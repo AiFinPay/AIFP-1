@@ -17,7 +17,7 @@ This project follows semantic versioning for code artifacts and explicit protoco
 
 ### Changed
 
-- **Commercial tariff (2026-12-15):** AIFP-1 merchant-monetization fee is 1–5%, standard 5%, with individually agreed lower rates. Documentation update only; existing settlement contracts are unchanged.
+- **Commercial tariff (2026-12-15):** AIFP-1 merchant-monetization fee is 1–5%, standard 5%, with individually agreed lower rates. Specification and machine-readable bounds updated; existing deployed settlement contracts and configurations are unchanged.
 
 - Repositioned the repository as the official AiFinPay AIFP-1 merchant-monetization protocol home.
 - **Canonical economics amendment (2026-08-14):** AIFP-1 reference action tiers are `standard=$0.0005`, `complex=$0.002`, `premium=$0.005`; the current AIFP-1 fee profile is exactly `100/0` (1% AiFinPay, 0 bps creator/referral), while AIFP-2/x402 is a separate `0/0` AiFinPay fee profile.
