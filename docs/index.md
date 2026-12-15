@@ -21,7 +21,7 @@ Welcome to the AiFinPay AIFP-1 documentation portal. This is the public entry po
 |---|---|
 | [Architecture](architecture.md) | System model, trust boundaries, data plane, control plane |
 | [Core Concepts](core-concepts/index.md) | HTTP 402 flow, pricing, security, and conformance |
-| [Protocol Economics](economics.md) | Gross AIFP-1 pricing, exact 99/1/0 split, and AIFP-2 `0/0` separation |
+| [Protocol Economics](economics.md) | Gross AIFP-1 pricing, commercial 1–5% range and existing 99/1/0 reference split, and AIFP-2 `0/0` separation |
 | [Security Model](security-model.md) | Receipt signing, replay prevention, wallet policy, key rotation |
 | [Conformance](conformance.md) | Compatibility matrix and future certification plan |
 | [Developer Experience](developer-experience.md) | SDKs, examples, sandbox, OpenAPI, Postman, schemas |
@@ -48,9 +48,15 @@ flowchart LR
     H --> I["Access granted"]
 ```
 
-## Current Economics
+## Current Commercial Economics
 
-| Item | Current AIFP-1 value |
+**Commercial pricing (15 December 2026):** AiFinPay charges 1–5% (100–500 basis points) of successfully paid AIFP-1 merchant-monetization volume, with 5% as the standard commercial rate and lower rates agreed individually. The fee is deducted once from the gross quoted amount; the merchant receives 95–99% before external network, FX, processor or payout costs. Creator/referral remains 0%; the separate AIFP-2/x402 payment route remains `0/0`.
+
+**Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
+
+### Existing 100 bps Technical Reference
+
+| Item | Existing technical reference value |
 |---|---:|
 | Standard gross action | `$0.0005` |
 | Complex gross action | `$0.002` |
