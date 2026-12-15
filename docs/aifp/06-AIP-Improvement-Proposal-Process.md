@@ -1,5 +1,7 @@
 # AIFP Improvement Proposal (AIP) Process
 
+> Commercial economics effective 2026-12-15: AIFP-1 fee 1–5% (100–500 bps), standard 5%, zero creator/referral fee; merchant receives 95–99% before rounding and external costs. The binding quote and qualified route determine the actual settlement.
+
 **Document:** AIFP-DOC-06  
 **Status:** Active governance process  
 **Applies to:** AIFP-1 protocol evolution and repository governance
@@ -83,11 +85,11 @@ An economics proposal must update, as applicable:
 
 ### Current economics baseline
 
-As of the August 14, 2026 founder-approved model:
+Current commercial tariff effective December 15, 2026:
 
 | Route | Treasury | Creator/referral | Reference prices |
 |---|---:|---:|---|
-| AIFP-1 | `100` bps | `0` bps | `$0.0005 / $0.002 / $0.005` |
+| AIFP-1 | `100–500` bps (standard `500`) | `0` bps | `$0.0005 / $0.002 / $0.005` |
 | AIFP-2/x402 | `0` bps | `0` bps | provider-defined x402 payment amount |
 
 Earlier AIFP-1 microcent prices and `100/1` examples are superseded current-product economics.
@@ -116,7 +118,7 @@ AIPs must preserve protocol separation unless they explicitly propose a cross-pr
 
 Current boundaries relevant to this repository:
 
-- **AIFP-1:** merchant AI-traffic/resource monetization, current `100/0` profile;
+- **AIFP-1:** merchant AI-traffic/resource monetization, current 100–500 bps / zero creator profile;
 - **AIFP-2/x402:** separate agent-payment route, current `0/0` AiFinPay profile;
 - **AIFP-3:** Agent Passport / identity surface.
 
@@ -155,7 +157,7 @@ supersedes: <optional>
 
 ### AIP-2 — Core Payment Protocol
 
-AIP-2 records the current AIFP-1 merchant-monetization baseline. Its active economics must agree with the canonical AIFP-1 RFC and economics document: `$0.0005 / $0.002 / $0.005`, `100/0`, settlement verification before receipt issuance.
+AIP-2 records the current AIFP-1 merchant-monetization baseline. Its active economics must agree with the canonical AIFP-1 RFC and economics document: `$0.0005 / $0.002 / $0.005`, 100–500 bps / zero creator, settlement verification before receipt issuance.
 
 ### AIP-31 — Dynamic Pricing Reputation Discount Cap
 
