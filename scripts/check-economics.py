@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import re
 import sys
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,6 +77,10 @@ for name, path in CANONICAL_FILES.items():
 try:
     discovery = json.loads(CANONICAL_FILES["discovery"].read_text(encoding="utf-8-sig"))
     economics = discovery["economics"]
+    commercial = discovery["commercial_fee_policy"]
+    for key, value in {"min_treasury_bps": 100, "max_treasury_bps": 500, "standard_treasury_bps": 500, "creator_bps": 0, "fee_on_top": False, "variable_rate_profile_status": "draft-not-activated"}.items():
+        if commercial.get(key) != value:
+            errors.append(f"commercial_fee_policy.{key} must be {value!r}")
     expected = {
         "settlement_semantics": "gross-inclusive",
         "reference_price_semantics": "gross-payer-amount",
@@ -112,5 +117,7 @@ if errors:
     for error in errors:
         print(f"- {error}")
     sys.exit(1)
+
+subprocess.run([sys.executable, str(ROOT / "scripts/check-fee-profile-v2.py")], check=True)
 
 print("AIFP-1 economics conformance OK: gross payer price, 99/1/0 split, fee-on-top=false")
