@@ -1,5 +1,7 @@
 # AIFP-1 Developer Portal Structure
 
+> Commercial tariff: **1–5% (100–500 bps), standard 5%**; lower rates individually agreed. Merchant receives gross minus quoted fee (95–99% before rounding and external costs). Numeric 99/1 examples illustrate the 100 bps lower bound only. Use the bound quote and a qualified settlement route; no deployment is implied.
+
 **Document:** AIFP-DOC-12  
 **Status:** Draft information architecture  
 **Governed by:** AIFP-1 repository documentation
@@ -19,7 +21,7 @@ The portal should:
 
 ## 2. Current Economics Block
 
-Every relevant pricing page should consistently show that the AIFP-1 action price is the **gross payer amount**, with 1% deducted from gross rather than added on top:
+Every relevant pricing page should consistently show that the AIFP-1 action price is the **gross payer amount**, with the agreed fee deducted from gross rather than added on top:
 
 | AIFP-1 item | Current value |
 |---|---:|
@@ -29,9 +31,9 @@ Every relevant pricing page should consistently show that the AIFP-1 action pric
 | Complex merchant / AiFinPay | `$0.00198` / `$0.00002` |
 | Premium gross payer price | `$0.005` |
 | Premium merchant / AiFinPay | `$0.00495` / `$0.00005` |
-| AiFinPay protocol fee | `1%` of gross / `100` bps |
+| AiFinPay protocol fee | `1–5%` of gross / `100–500` bps (standard 5%) |
 | Creator/referral fee | `0` bps |
-| Merchant amount | `99%` of gross before external network/settlement costs |
+| Merchant amount | `95–99%` of gross before external network/settlement costs |
 | Payer settlement | `100%` of gross (`payer_total_amount = gross_amount`) |
 | Fee-on-top | Not permitted for current AIFP-1 |
 
@@ -137,7 +139,7 @@ A network status page should distinguish:
 | `canonical target identified` | source/address relationship is resolved |
 | `verifier ready` | backend can independently verify the selected payment path |
 | `SDK ready` | client can construct the correct current route |
-| `economics verified` | actual settlement semantics preserve payer gross and the 99/1/0 split |
+| `economics verified` | actual settlement semantics preserve payer gross and the quoted split |
 | `E2E verified` | complete payment evidence bundle exists |
 | `payment-live` | explicitly approved for current product use |
 | `legacy` | historical/superseded deployment, not selected for current payments |
@@ -159,7 +161,7 @@ Useful query aliases:
 
 - `402` → AIFP-1 HTTP 402 flow;
 - `x402` → AIFP-1 vs AIFP-2 boundary page;
-- `1%` → AIFP-1 gross-inclusive economics;
+- `1–5%` → AIFP-1 gross-inclusive economics;
 - `0%` → AIFP-2 route link;
 - `standard price` → gross `$0.0005`.
 
