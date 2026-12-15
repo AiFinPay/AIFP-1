@@ -2,7 +2,13 @@
 
 AIFP-1 is a draft protocol/specification project. The roadmap separates protocol/documentation work from implementation, deployment, conformance, and production authorization.
 
-## Current Baseline
+## Commercial Policy Update
+
+**Commercial pricing (15 December 2026):** AiFinPay charges 1–5% (100–500 basis points) of successfully paid AIFP-1 merchant-monetization volume, with 5% as the standard commercial rate and lower rates agreed individually. The fee is deducted once from the gross quoted amount; the merchant receives 95–99% before external network, FX, processor or payout costs. Creator/referral remains 0%; the separate AIFP-2/x402 payment route remains `0/0`.
+
+**Implementation compatibility:** The August 2026 fixed `100/0` technical profile and its 99/1 examples below are the existing reference implementation, not the commercial tariff ceiling. Rates above 100 bps require an updated, versioned quote and settlement profile, schemas, SDK, verifier and route-specific conformance evidence before activation. Never apply an unverified rate or silently alter an issued quote.
+
+## Current Technical Baseline
 
 - AIFP-1 merchant monetization uses gross reference prices `$0.0005 / $0.002 / $0.005` for Standard / Complex / Premium.
 - AIFP-1 settlement semantics are gross-inclusive `100/0`: payer settles gross, merchant receives 99% of gross, AiFinPay receives 1% of gross, creator/referral receives 0%; the 1% fee is not added on top.
@@ -32,6 +38,8 @@ creator_amount = 0
 | Governance | Use AIP/repository review process without inventing unevidenced councils/certification bodies | Active process |
 
 ## Near-Term Priorities
+
+- Introduce and qualify versioned 100–500 bps settlement profiles across the RFC, schemas, SDK, verifier, backend, and relevant contracts; retain 100 bps vectors for historical compatibility.
 
 1. Maintain one canonical gross-inclusive AIFP-1 economics and route model across all active documentation.
 2. Keep automated regressions that reject superseded active economics, gross-as-merchant examples, fee-on-top AIFP-1 semantics, and route confusion.
