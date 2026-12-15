@@ -14,10 +14,10 @@ This document defines the current machine-readable object shapes required by the
 | `standard` gross reference action | `$0.0005` |
 | `complex` gross reference action | `$0.002` |
 | `premium` gross reference action | `$0.005` |
-| `protocolFeeRate` | `0.01` |
-| `merchantSettlementRate` | `0.99` |
+| `protocolFeeRate` | `0.01–0.05` (standard `0.05`) |
+| `merchantSettlementRate` | `0.95–0.99` before rounding |
 | `creatorFeeRate` | `0` |
-| `treasury_bps` | `100` |
+| `treasury_bps` | integer `100–500` |
 | `creator_bps` | `0` |
 | settlement semantics | `gross-inclusive` / fee-from-gross |
 
@@ -26,12 +26,12 @@ The reference action price is the **gross payer amount**. The current AIFP-1 rel
 ```text
 gross_amount = payer_total_amount
 merchant_amount + protocol_fee_amount + creator_amount = gross_amount
-protocol_fee_amount = 1% of gross
-merchant_amount = 99% of gross
+protocol_fee_amount = floor(gross_units * treasury_bps / 10000) in base units
+merchant_amount = gross_amount - protocol_fee_amount
 creator_amount = 0
 ```
 
-AIFP-1 MUST NOT add the 1% protocol fee on top of the displayed/quoted action price. AIFP-2/x402 uses a separate `0/0` fee profile and MUST NOT be inferred from these schemas.
+AIFP-1 MUST NOT add the quoted protocol fee on top of the displayed/quoted action price. AIFP-2/x402 uses a separate `0/0` fee profile and MUST NOT be inferred from these schemas.
 
 ---
 
@@ -63,11 +63,11 @@ AIFP-1 MUST NOT add the 1% protocol fee on top of the displayed/quoted action pr
     },
     "protocolFeeRate": {
       "type": "string",
-      "const": "0.01"
+      "pattern": "^0[.](?:0[1-4][0-9]{0,2}|05(?:0{0,2}))$"
     },
     "merchantSettlementRate": {
       "type": "string",
-      "const": "0.99"
+      "pattern": "^0[.](?:9[5-8][0-9]{0,2}|99(?:0{0,2}))$"
     },
     "creatorFeeRate": {
       "type": "string",
@@ -75,7 +75,7 @@ AIFP-1 MUST NOT add the 1% protocol fee on top of the displayed/quoted action pr
     },
     "treasuryBps": {
       "type": "integer",
-      "const": 100
+      "minimum": 100, "maximum": 500
     },
     "creatorBps": {
       "type": "integer",
@@ -200,19 +200,19 @@ The challenge is informational. The **binding Quote** controls the actual settle
     "merchant_amount": {
       "type": "string",
       "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-      "description": "Merchant net share; 99% of gross under current AIFP-1 economics."
+      "description": "Merchant net share; gross minus the quoted fee."
     },
     "protocol_fee_amount": {
       "type": "string",
       "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-      "description": "AiFinPay share; 1% of gross under current AIFP-1 economics."
+      "description": "AiFinPay share; 1–5% according to the bound treasury_bps."
     },
     "creator_amount": {
       "type": "string",
       "const": "0"
     },
     "currency": { "type": "string", "default": "USD" },
-    "treasury_bps": { "type": "integer", "const": 100 },
+    "treasury_bps": { "type": "integer", "minimum": 100, "maximum": 500 },
     "creator_bps": { "type": "integer", "const": 0 },
     "asset": { "type": "string", "minLength": 1 },
     "chain": { "type": "string", "minLength": 1 },
@@ -226,7 +226,7 @@ The challenge is informational. The **binding Quote** controls the actual settle
 }
 ```
 
-For the Standard preset, the canonical decimal example is:
+For the Standard preset, the canonical decimal example at 100 bps is:
 
 ```json
 {
@@ -304,7 +304,7 @@ A private key, recovery phrase, or raw signing secret MUST NOT be part of this r
     "merchant_amount": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?$" },
     "protocol_fee_amount": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?$" },
     "creator_amount": { "type": "string", "const": "0" },
-    "treasury_bps": { "type": "integer", "const": 100 },
+    "treasury_bps": { "type": "integer", "minimum": 100, "maximum": 500 },
     "creator_bps": { "type": "integer", "const": 0 },
     "status": { "type": "string", "enum": ["settled", "final"] },
     "receipt": { "type": "string", "minLength": 1 },
@@ -315,7 +315,7 @@ A private key, recovery phrase, or raw signing secret MUST NOT be part of this r
 }
 ```
 
-A receipt may only be created after the settlement verifier confirms the binding quote, including `payer_total_amount = gross_amount` and the 99/1/0 amount split.
+A receipt may only be created after the settlement verifier confirms the binding quote, including `payer_total_amount = gross_amount` and the original quoted amount split.
 
 ---
 
@@ -394,12 +394,12 @@ Machine-readable AIFP-1 artifacts are conformant only if they agree on all of th
 
 1. protocol/route class is `AIFP-1`;
 2. standard preset prices are gross payer prices `$0.0005 / $0.002 / $0.005`;
-3. `protocolFeeRate = 0.01` and `treasury_bps = 100`;
+3. `treasury_bps` is integer 100–500 and `protocolFeeRate` equals `treasury_bps / 10000`;
 4. `creatorFeeRate = 0` and `creator_bps = 0`;
-5. `merchantSettlementRate = 0.99` before external network/settlement costs;
+5. `merchantSettlementRate = 1 - protocolFeeRate` before base-unit rounding before external network/settlement costs;
 6. `payer_total_amount = gross_amount`;
 7. `merchant_amount + protocol_fee_amount + creator_amount = gross_amount`;
-8. the 1% protocol fee is deducted from gross and is not added on top;
+8. the quoted protocol fee is deducted from gross and is not added on top;
 9. payer settlement reference is verified before receipt issuance;
 10. no private signing key is sent to the receipt service;
 11. unsupported or unverifiable settlement routes fail before payment;
