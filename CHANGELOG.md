@@ -8,6 +8,8 @@ This project follows semantic versioning for code artifacts and explicit protoco
 
 ### Added
 
+- **2026-12-15 commercial policy:** 100–500 bps (1–5%) on successful AIFP-1 gross volume, standard 500 bps. Draft AIP-32 and separate reference schema/tests propose a versioned profile; the fixed 100 bps existing wire profile remains unchanged pending qualification.
+
 - Premium repository README with architecture diagrams, navigation, quick starts, and protocol overview.
 - Documentation portal structure under `docs/`.
 - Repository governance files: contributing guide, security policy, support policy, code of conduct, roadmap, and license.
