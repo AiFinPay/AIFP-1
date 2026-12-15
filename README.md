@@ -37,7 +37,7 @@ AIFP-1 is separate from [AIFP-2](https://github.com/AiFinPay/AIFP-2), AiFinPay's
 
 **Commercial tariff:** AiFinPay charges 1–5% of successfully paid AIFP-1 merchant-monetization volume (100–500 bps). The standard commercial rate is 5%; lower rates are agreed individually. The fee is deducted from gross once, and the merchant receives 95–99% before external provider, network, FX or settlement costs.
 
-The fixed 100 bps technical reference examples below are retained for compatibility; this commercial tariff update does not change deployed settlement behavior.
+The agreed rate is bound to each quote. Settlement must match that quote on a qualified route; no deployment is implied.
 
 | Route | Standard | Complex | Premium | AiFinPay fee | Creator/referral |
 |---|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Legacy `$0.00001 / $0.00006 / $0.00010` pricing, `100/1` economics, and fee-on-t
 1. A payable quote must not be issued for a route the active verifier cannot validate.
 2. A receipt must not be issued merely because a client supplied a transaction hash.
 3. The payer keeps signing local; `/v1/pay` receives the settlement reference, not the private key or recovery phrase.
-4. The existing 100 bps technical profile uses gross-inclusive `100/0` economics: gross payer amount = merchant amount + 1% AiFinPay fee; AIFP-2 must use `0/0`; cross-route fallback fails closed.
+4. AIFP-1 uses gross-inclusive 100–500 bps economics with zero creator fee: gross payer amount = merchant amount + quoted AiFinPay fee; AIFP-2 must use `0/0`; cross-route fallback fails closed.
 5. Monetary comparisons use exact decimals/integer base units with asset-decimal awareness.
 6. Replay, duplicate settlement consumption, and idempotency conflicts fail closed.
 
