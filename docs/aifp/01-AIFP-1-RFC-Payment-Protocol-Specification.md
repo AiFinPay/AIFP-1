@@ -1,6 +1,6 @@
 # AIFP-1 — Merchant AI-Traffic Monetization Protocol
 
-> **Commercial tariff (15 December 2026):** AiFinPay charges 1–5% of successfully paid AIFP-1 volume (100–500 bps), standard 5%, lower rates individually agreed. The merchant receives 95–99% before external costs. Existing fixed 100 bps technical reference rules are unchanged by this commercial documentation update.
+> **Commercial tariff (15 December 2026):** AiFinPay charges 1–5% of successfully paid AIFP-1 volume (100–500 bps), standard 5%, lower rates individually agreed. The merchant receives 95–99% before external costs. The selected rate must be bound to each quote and supported by the actual settlement route. No deployment is implied.
 
 
 **Document:** AIFP-1  
@@ -29,10 +29,10 @@ AIFP-1 is economically and operationally distinct from **AIFP-2/x402**. AIFP-2 i
 
 | Route class | AiFinPay protocol fee | Creator/referral fee | Settlement semantics | Purpose |
 |---|---:|---:|---|---|
-| **AIFP-1** | `100` bps / **1%** | `0` bps | **Gross-inclusive:** 99% merchant + 1% AiFinPay | Merchant AI-traffic/resource monetization |
+| **AIFP-1** | `100–500` bps / **1–5%** (standard 5%) | `0` bps | **Gross-inclusive:** 95–99% merchant + 1–5% AiFinPay | Merchant AI-traffic/resource monetization |
 | **AIFP-2/x402** | `0` bps / **0%** | `0` bps | Provider receives the quoted amount | Separate agent-payment route |
 
-For AIFP-1, the commercial price shown or quoted to the payer is the **gross amount**. The 1% AiFinPay protocol fee is deducted from that gross amount; it MUST NOT be added on top of the AIFP-1 action price.
+For AIFP-1, the commercial price shown or quoted to the payer is the **gross amount**. The agreed 1–5% AiFinPay protocol fee is deducted from that gross amount; it MUST NOT be added on top of the AIFP-1 action price.
 
 An implementation MUST NOT silently substitute one route profile for the other.
 
@@ -44,7 +44,7 @@ An implementation MUST NOT silently substitute one route profile for the other.
 | `complex` | `$0.002` | Search, aggregation, multi-source query, higher compute |
 | `premium` | `$0.005` | AI inference, GPU workload, deep analytics, premium data |
 
-These are current AiFinPay reference tiers. The reference price is the gross commercial amount before the AIFP-1 99/1 split and excludes external network/gas costs. A merchant-facing implementation MUST make the effective quoted gross price machine-readable and deterministic. Any future custom/dynamic pricing rules require an explicit protocol/profile update and MUST NOT be inferred from superseded examples.
+These are current AiFinPay reference tiers. The reference price is the gross commercial amount before the quoted AIFP-1 split and excludes external network/gas costs. A merchant-facing implementation MUST make the effective quoted gross price machine-readable and deterministic. Any future custom/dynamic pricing rules require an explicit protocol/profile update and MUST NOT be inferred from superseded examples.
 
 ---
 
@@ -75,7 +75,7 @@ A conforming AIFP-1 implementation MUST preserve these invariants:
 1. **No receipt before verified payment.** A receipt MUST NOT be issued merely because the client supplies a transaction hash or claims payment succeeded.
 2. **No payment into an unverifiable route.** A quote MUST NOT instruct a payer to settle through a route that the active verifier cannot validate.
 3. **Gross amount and split are explicit.** The quote MUST identify the gross payer amount, merchant amount, AiFinPay protocol-fee amount, creator/referral amount, and selected economic profile.
-4. **Current AIFP-1 economics are gross-inclusive `100/0`.** The agent pays the gross quoted amount; AiFinPay receives exactly 1% of gross; creator/referral receives zero; the merchant receives the remaining 99% before external network/settlement costs. The 1% MUST NOT be added on top of the AIFP-1 quoted action price.
+4. **AIFP-1 economics are gross-inclusive, with 100–500 integer bps treasury and zero creator fee.** The agreed rate is selected by authorized merchant configuration before issuing a binding quote (standard commercial tariff 500 bps). The quote MUST bind the rate and exact amounts. The payer pays gross; the merchant receives gross minus the quoted fee. The fee MUST NOT be added on top. An unsupported rate MUST fail closed before payment; valid existing settlements retain their original quote terms.
 5. **AIFP-2 is isolated.** AIFP-2 `0/0` payments MUST NOT fall back to fee-bearing AIFP-1 or legacy splitter routes.
 6. **Replay/idempotency is enforced.** Reusing a unique payment/settlement identifier outside its allowed semantics MUST fail closed.
 7. **Resource access is scoped.** A receipt MUST NOT unlock a merchant/resource/scope it was not issued for.
@@ -139,11 +139,11 @@ A quote SHOULD include, and the settlement verifier MUST be able to bind to, at 
 - merchant identifier and settlement recipient;
 - protected resource/scope;
 - `gross_amount`: the commercial amount the payer settles for the AIFP-1 action, excluding external gas/network cost;
-- `merchant_amount`: the 99% merchant share derived from gross;
-- `protocol_fee_amount`: the 1% AiFinPay share derived from gross;
+- `merchant_amount`: the merchant share (95–99% before rounding and external costs) derived from gross;
+- `protocol_fee_amount`: the quoted 1–5% AiFinPay share derived from gross;
 - `creator_amount`: zero under the current profile;
 - `payer_total_amount`: the settlement-rail amount paid by the payer, which MUST equal `gross_amount` for current AIFP-1 economics;
-- AiFinPay fee profile (`treasury_bps = 100`);
+- AiFinPay fee profile (`treasury_bps in [100, 500]`);
 - creator/referral profile (`creator_bps = 0`);
 - asset/token;
 - chain/network or settlement rail;
@@ -155,7 +155,7 @@ A quote SHOULD include, and the settlement verifier MUST be able to bind to, at 
 A current AIFP-1 quote MUST satisfy:
 
 ```text
-protocol_fee_amount = gross_amount × 1%
+protocol_fee_amount = floor(gross_units × treasury_bps / 10000) in asset base units
 creator_amount      = 0
 merchant_amount     = gross_amount - protocol_fee_amount
 payer_total_amount  = gross_amount
@@ -174,7 +174,7 @@ complex  = 0.002  USD/action
 premium  = 0.005  USD/action
 ```
 
-Reference split examples:
+Reference split examples at 100 bps (lower tariff):
 
 | Tier | Gross paid by agent | Merchant 99% | AiFinPay 1% |
 |---|---:|---:|---:|
@@ -232,15 +232,15 @@ The protocol does not require the payer to expose a private key or recovery phra
 For the current AIFP-1 route profile:
 
 ```text
-treasuryBps        = 100
+treasuryBps        = agreed integer rate in [100, 500]
 creatorBps         = 0
 gross payer amount = 100%
-AiFinPay fee        = 1% of gross
+AiFinPay fee        = quoted rate (1–5%) of gross
 creator amount      = 0%
-merchant amount     = 99% of gross before external network/settlement costs
+merchant amount     = gross minus quoted fee (95–99% before rounding) before external network/settlement costs
 ```
 
-The current AIFP-1 protocol uses **fee-from-gross** semantics. Fee-on-top settlement is not conformant with the current AIFP-1 profile, even if it uses `treasuryBps = 100`. A contract, SDK, quote service, or backend that interprets the displayed action price as the merchant amount and adds 1% on top MUST NOT be marked AIFP-1 payment-live under this specification.
+The current AIFP-1 protocol uses **fee-from-gross** semantics. Fee-on-top settlement is not conformant with the current AIFP-1 profile, even if the rate is within 100–500 bps. A contract, SDK, quote service, or backend that interprets the displayed action price as the merchant amount and adds the fee on top MUST NOT be marked AIFP-1 payment-live under this specification.
 
 External network/gas costs are separate from the AIFP-1 commercial split and MAY be paid according to the selected rail's transport rules.
 
@@ -250,7 +250,7 @@ A `MAX_TOTAL_FEE_BPS` contract constant, where present, is a **security ceiling*
 
 Fee-rounding checks MUST be conditional on a non-zero configured fee leg.
 
-For AIFP-1, a route MAY reject a gross settlement amount too small to produce the required 1% treasury amount under integer arithmetic. Such a minimum MUST be derived from the asset decimals and contract semantics; it MUST NOT rely on an asset-agnostic raw-unit constant that changes economic meaning across token decimal systems.
+For AIFP-1, a route MAY reject a gross settlement amount too small to produce the required quoted treasury amount under integer arithmetic. Such a minimum MUST be derived from the asset decimals and contract semantics; it MUST NOT rely on an asset-agnostic raw-unit constant that changes economic meaning across token decimal systems.
 
 An implementation MAY batch multiple metered actions so that the gross amount can be split exactly. It MUST NOT solve fee rounding by adding the protocol fee on top of the advertised AIFP-1 action price.
 
@@ -282,7 +282,7 @@ For on-chain settlement, the verifier MUST check as applicable:
 - expected creator/referral amount of zero;
 - exact conservation: `merchant + protocol fee + creator = gross`;
 - expected `quote_id`, order ID, payment ID, nonce, or equivalent binding;
-- selected route economics are AIFP-1 gross-inclusive `100/0`;
+- selected route economics are AIFP-1 gross-inclusive 100–500 bps / zero creator fee;
 - quote-validity/authorization evidence where the selected rail exposes it;
 - the settlement has not already been consumed for another receipt.
 
@@ -424,7 +424,7 @@ For each payment-live chain/route, implementations SHOULD maintain a canonical r
 - quote-expiry enforcement/timing capability where relevant;
 - activation/review status.
 
-A legacy fee-bearing splitter or historical deployment MUST NOT be automatically selected for new AIFP-2 traffic and MUST NOT be presented as current AIFP-1 gross-inclusive `100/0` unless its actual deployed behavior matches the 99/1 fee-from-gross profile.
+A legacy fee-bearing splitter or historical deployment MUST NOT be automatically selected for new AIFP-2 traffic and MUST NOT be presented as current AIFP-1 gross-inclusive 100–500 bps / zero creator fee unless its actual deployed behavior matches the quoted fee-from-gross profile.
 
 ---
 
@@ -452,7 +452,7 @@ For current AIFP-1, reconciliation MUST be able to prove:
 ```text
 payer_settlement_amount = gross_amount
 merchant_amount + AiFinPay_fee_amount + creator_amount = gross_amount
-AiFinPay_fee_amount = 1% of gross under exact base-unit arithmetic
+AiFinPay_fee_amount = floor(gross_units * treasury_bps / 10000) in asset base units
 creator_amount = 0
 ```
 
@@ -485,8 +485,8 @@ AIFP-1 and AIFP-2 may coexist in the same SDK or merchant stack, but detection a
 
 - merchant traffic monetization;
 - AIFP-1 challenge/quote/receipt lifecycle;
-- current AiFinPay economics `100/0`;
-- action price is gross; 99% merchant / 1% AiFinPay / 0% creator.
+- current AiFinPay economics 100–500 bps / zero creator;
+- action price is gross; 95–99% merchant / 1–5% AiFinPay / 0% creator (before rounding).
 
 ### AIFP-2/x402
 
@@ -544,8 +544,8 @@ A conformance evidence bundle SHOULD include:
    - payer settlement equal to the quoted gross amount;
    - verifier confirmation using the same settlement reference through pending/retry states;
    - no receipt denial solely because budget or wall-clock verification occurs after a valid settlement;
-   - merchant amount exactly 99% of gross under the selected asset/base-unit arithmetic;
-   - AiFinPay fee exactly 1% of gross;
+   - merchant amount exactly gross minus quoted fee under the selected asset/base-unit arithmetic;
+   - AiFinPay fee calculated from the bound treasury_bps;
    - creator/referral amount zero;
    - conservation `merchant + fee + creator = gross`;
    - receipt issuance;
@@ -565,11 +565,11 @@ The following are superseded current-product economics:
 - Complex `$0.00006`;
 - Premium `$0.00010`;
 - AIFP-1 `100/1` or any `0.01%` creator/referral leg;
-- AIFP-1 fee-on-top behavior where the displayed/quoted action price is treated as the merchant amount and 1% is added above it.
+- AIFP-1 fee-on-top behavior where the displayed/quoted action price is treated as the merchant amount and the fee is added above it.
 
 Historical documents, transaction evidence, or deployment manifests MAY retain these values only when clearly labeled **legacy/historical/superseded**.
 
-New AIFP-1 guidance MUST use `$0.0005 / $0.002 / $0.005`, gross-inclusive `100/0`, and the 99/1 split defined in this RFC.
+New AIFP-1 guidance MUST use `$0.0005 / $0.002 / $0.005`, gross-inclusive 100–500 bps / zero creator fee, and the quoted split defined in this RFC.
 
 Historical interface behavior that applied `AIFP-403-BUDGET-EXCEEDED` at `/v1/pay` after payer settlement is also superseded. Current budget/policy rejection is pre-payment only.
 
@@ -613,9 +613,9 @@ A current AIFP-1 implementation MUST, at minimum:
 - identify itself as AIFP-1, not generic x402;
 - use HTTP `402` for payment-required merchant access;
 - use the current reference prices as gross payer prices when selecting the standard preset tiers;
-- enforce AIFP-1 gross-inclusive `100/0` economics;
+- enforce AIFP-1 gross-inclusive 100–500 bps / zero creator fee economics;
 - ensure payer settlement amount equals gross quoted amount, not gross plus a protocol fee;
-- derive merchant amount as 99% of gross and AiFinPay amount as 1% of gross under exact asset/base-unit arithmetic;
+- derive merchant amount as gross minus fee and AiFinPay amount from quoted treasury_bps under exact asset/base-unit arithmetic;
 - keep creator/referral amount at zero;
 - resolve budget/policy and quote-validity decisions before initiating a new settlement;
 - never deny receipt for an otherwise valid matching settlement solely because a budget threshold is discovered after payment;
@@ -638,7 +638,7 @@ AIFP-1
   Standard gross: $0.0005/action  → merchant $0.000495 + AiFinPay $0.000005
   Complex gross:  $0.002/action   → merchant $0.00198  + AiFinPay $0.00002
   Premium gross:  $0.005/action   → merchant $0.00495  + AiFinPay $0.00005
-  treasuryBps: 100
+  treasuryBps: 100–500 (standard 500; examples above use 100)
   creatorBps:  0
   payer settlement amount: gross
   fee-on-top: not permitted
