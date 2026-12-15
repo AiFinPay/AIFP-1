@@ -46,6 +46,14 @@ The agreed rate is bound to each quote. Settlement must match that quote on a qu
 
 For AIFP-1, the displayed/quoted action price is the **gross amount paid by the agent**. The agreed AiFinPay fee is deducted from that gross amount; it is **not added on top**. The merchant receives 95–99% before external network or settlement costs, and the creator/referral leg is 0%.
 
+Standard commercial tariff (5%, before external costs):
+
+| Tier | Agent gross payment | Merchant 95% | AiFinPay 5% |
+|---|---:|---:|---:|
+| Standard | `$0.0005` | `$0.000475` | `$0.000025` |
+| Complex | `$0.002` | `$0.0019` | `$0.0001` |
+| Premium | `$0.005` | `$0.00475` | `$0.00025` |
+
 Technical reference examples at 1%:
 
 | Tier | Agent gross payment | Merchant 99% | AiFinPay 1% |
